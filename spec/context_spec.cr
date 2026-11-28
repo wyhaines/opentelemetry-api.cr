@@ -1,129 +1,124 @@
 require "./spec_helper"
 
-describe OpenTelemetry::API::Context do
-  it "gives each context its own ID and ignores initial entries" do
-    container = OpenTelemetry::API::AbstractContext::ContextContainer.new
-    container["tenant"] = "blue"
-    empty = OpenTelemetry::Context.new
-    from_hash = OpenTelemetry::Context.new({"tenant" => "blue"})
-    from_container = OpenTelemetry::Context.new(container)
+describe OpenTelemetry::Context do
+  it "keeps immutable values and compares same-name keys by identity" do
+    first = OpenTelemetry::Context.create_key("key", Int32)
+    second = OpenTelemetry::Context.create_key("key", Int32)
+    root = OpenTelemetry::Context.root
+    updated = root.with_value(first, 1).with_value(second, 2)
+    replaced = updated.with_value(first, 3)
+    replaced[second]?.should eq(2)
+    derived = replaced.without(second)
+    root[first]?.should be_nil
+    updated[first]?.should eq(1)
+    updated[second]?.should eq(2)
+    derived[first]?.should eq(3)
+    derived[second]?.should be_nil
+  end
 
-    [empty, from_hash, from_container].each do |context|
-      context.should be_a(OpenTelemetry::API::AbstractContext)
-      context.object_id.should be_a(CSUUID)
-      context.entries.should be_nil
+  it "bounds the chain by distinct keys after 10,000 updates" do
+    key = OpenTelemetry::Context.create_key("repeated", Int32)
+    context = OpenTelemetry::Context.root
+    10_000.times { |value| context = context.with_value(key, value) }
+    context[key]?.should eq(9999)
+    head = context.@head || fail("expected one context entry")
+    head.tail.should be_nil
+  end
+
+  it "restores the current context when the block raises" do
+    key = OpenTelemetry::Context.create_key("value", Int32)
+    previous = OpenTelemetry::Context.current
+    temporary = previous.with_value(key, 1)
+    exception = Exception.new("block failed")
+    raised = expect_raises(Exception, "block failed") do
+      OpenTelemetry::Context.with(temporary) do
+        OpenTelemetry::Context.current[key]?.should eq(1)
+        raise exception
+      end
     end
-    [empty, from_hash, from_container].to_set(&.object_id).size.should eq 3
+    raised.same?(exception).should be_true
+    OpenTelemetry::Context.current.should eq(previous)
   end
 
-  it "leaves the current context and stack empty across attach and detach" do
-    api = OpenTelemetry::API::Context
-    context = api.new
-    entries = {"tenant" => "blue"}
-    api.stack.should be_nil
-    api.current.should be_nil
-    api.create_key.should be_nil
-    api.create_key("tenant").should be_nil
-    api.attach(context).should be_nil
-    api.attach(entries).should be_nil
-    api.detach(context.object_id).should be_nil
-    api.clear.should be_nil
-    api.current.should be_nil
-    api.stack.should be_nil
-  end
-
-  it "yields the supplied context in a block attachment" do
-    api = OpenTelemetry::API::Context
-    context = api.new
-    calls = 0
-    result = api.attach(context) do |attached|
-      calls += 1
-      attached.should eq context
-      :attached
+  it "rejects an out-of-order token for repeated attachments and stale replay" do
+    APISpec.diagnostics do |reports|
+      root = OpenTelemetry::Context.current
+      key = OpenTelemetry::Context.create_key("repeated", Int32)
+      current = root.with_value(key, 1)
+      first = OpenTelemetry::Context.attach(current)
+      second = OpenTelemetry::Context.attach(current)
+      OpenTelemetry::Context.detach(first).should be_false
+      OpenTelemetry::Context.current.should eq(current)
+      OpenTelemetry::Context.detach(second).should be_true
+      OpenTelemetry::Context.current.should eq(current)
+      OpenTelemetry::Context.detach(second).should be_false
+      OpenTelemetry::Context.detach(first).should be_true
+      OpenTelemetry::Context.current.should eq(root)
+      OpenTelemetry::Context.detach(first).should be_false
+      reports.size.should eq(3)
     end
-
-    calls.should eq 1
-    result.should eq :attached
   end
 
-  it "yields a no-op context when attaching entries with a block" do
-    api = OpenTelemetry::API::Context
-    calls = 0
-    result = api.attach({"tenant" => "blue"}) do |context|
-      calls += 1
-      context.should be_a(OpenTelemetry::API::Context)
-      context.entries.should be_nil
-      :attached
+  it "rejects a token from another fiber" do
+    APISpec.diagnostics do |reports|
+      current = OpenTelemetry::Context.current
+      token = OpenTelemetry::Context.attach(current)
+      detached = Channel(Bool).new
+      spawn { detached.send(OpenTelemetry::Context.detach(token)) }
+      detached.receive.should be_false
+      OpenTelemetry::Context.detach(token).should be_true
+      reports.size.should eq(1)
     end
-
-    calls.should eq 1
-    result.should eq :attached
   end
 
-  it "yields the supplied context in a with block" do
-    api = OpenTelemetry::API::Context
-    context = api.new
-    calls = 0
-    result = api.with(context) do |scoped|
-      calls += 1
-      scoped.should eq context
-      :scoped
+  it "protects outer frames inside with and invalidates escaped block-local tokens" do
+    APISpec.diagnostics do |reports|
+      key = OpenTelemetry::Context.create_key("level", Int32)
+      root = OpenTelemetry::Context.current
+      outer = OpenTelemetry::Context.attach(root.with_value(key, 1))
+      escaped = OpenTelemetry::Context.with(root.with_value(key, 2)) do
+        OpenTelemetry::Context.detach(outer).should be_false
+        OpenTelemetry::Context.current[key]?.should eq(2)
+        local = OpenTelemetry::Context.attach(root.with_value(key, 3))
+        OpenTelemetry::Context.detach(local).should be_true
+        OpenTelemetry::Context.current[key]?.should eq(2)
+        OpenTelemetry::Context.attach(root.with_value(key, 4))
+      end
+      OpenTelemetry::Context.current[key]?.should eq(1)
+      OpenTelemetry::Context.detach(escaped).should be_false
+      OpenTelemetry::Context.detach(outer).should be_true
+      OpenTelemetry::Context.current.should eq(root)
+      reports.size.should eq(2)
     end
-
-    calls.should eq 1
-    result.should eq :scoped
   end
 
-  it "yields a no-op context and the supplied values in a with block" do
-    api = OpenTelemetry::API::Context
-    entries = {"tenant" => "blue"}
-    calls = 0
-    result = api.with(entries) do |context, values|
-      calls += 1
-      context.should be_a(OpenTelemetry::API::Context)
-      context.entries.should be_nil
-      values.should be(entries)
-      :scoped
+  it "wraps a callback with the captured context and restores its caller" do
+    key = OpenTelemetry::Context.create_key("captured", String)
+    captured = OpenTelemetry::Context.root.with_value(key, "captured")
+    ready = Channel(Nil).new
+    callbacks = Channel(Proc(String?)).new
+    seen = Channel(Tuple(String?, String?)).new
+    spawn do
+      ready.send(nil)
+      value = callbacks.receive.call
+      seen.send({value, OpenTelemetry::Context.current[key]?})
     end
-
-    calls.should eq 1
-    result.should eq :scoped
+    ready.receive
+    callbacks.send(captured.wrap { OpenTelemetry::Context.current[key]? })
+    seen.receive.should eq({"captured", nil})
   end
 
-  it "yields a no-op context and the supplied value in a with block for a key" do
-    api = OpenTelemetry::API::Context
-    calls = 0
-    result = api.with("tenant", "blue") do |context, value|
-      calls += 1
-      context.should be_a(OpenTelemetry::API::Context)
-      context.entries.should be_nil
-      value.should eq "blue"
-      :scoped
+  it "scopes the suppression flag and the with_value helper" do
+    key = OpenTelemetry::Context.create_key("value", Int32)
+    OpenTelemetry::Context.current.instrumentation_suppressed?.should be_false
+    value = OpenTelemetry::Context.with_value(key, 8) do
+      OpenTelemetry::Context.suppress_instrumentation do
+        OpenTelemetry::Context.current.instrumentation_suppressed?.should be_true
+        OpenTelemetry::Context.current[key]?
+      end
     end
-
-    calls.should eq 1
-    result.should eq :scoped
-  end
-
-  it "discards writes and returns nil for all class lookups" do
-    api = OpenTelemetry::API::Context
-    api.set_value("tenant", "blue").should be_nil
-    (api["tenant"] = "green").should be_nil
-    api.value("tenant").should be_nil
-    api.value?("tenant").should be_nil
-    api["tenant"].should be_nil
-    api["tenant"]?.should be_nil
-  end
-
-  it "discards writes and merges on an instance" do
-    context = OpenTelemetry::API::Context.new
-    context.set_value("tenant", "blue").should be_nil
-    (context["tenant"] = "green").should be_nil
-    context.merge({"tenant" => "red"}).should be_nil
-    context.value("tenant").should be_nil
-    context.value?("tenant").should be_nil
-    context["tenant"].should be_nil
-    context["tenant"]?.should be_nil
-    context.entries.should be_nil
+    value.should eq(8)
+    OpenTelemetry::Context.current[key]?.should be_nil
+    OpenTelemetry::Context.current.instrumentation_suppressed?.should be_false
   end
 end
