@@ -8,5 +8,14 @@ module OpenTelemetry::Propagation
     abstract def extract(carrier, context : Context = Context.current, getter = DEFAULT_GETTER) : Context
 
     abstract def fields : Array(String)
+
+    private def combined_header(carrier, key : String, getter) : String?
+      if getter.responds_to?(:get_all)
+        values = getter.get_all(carrier, key)
+        values.join(',') unless values.empty?
+      else
+        getter.get(carrier, key)
+      end
+    end
   end
 end
