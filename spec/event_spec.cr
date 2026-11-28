@@ -110,6 +110,25 @@ describe OpenTelemetry::API::Event do
   it "defines #to_json" do
     e = OpenTelemetry::API::Event.new("Event")
     e.to_json.should be_nil
-    e.to_json(JSON::Builder.new(IO::Memory.new))
+    io = IO::Memory.new
+    e.to_json(JSON::Builder.new(io)).should be_nil
+    io.to_s.should be_empty
+  end
+
+  it "yields the event being constructed when the name is omitted" do
+    event = OpenTelemetry::API::Event.new do |e|
+      e.name.should eq ""
+      e.name = "renamed"
+    end
+    event.name.should eq "renamed"
+  end
+
+  it "retains wrapped seed attributes and ignores raw attributes and later assignments" do
+    attributes = {"count" => OpenTelemetry::AnyAttribute.new("count", 3)}
+    event = OpenTelemetry::API::Event.new("wrapped", attributes)
+    event.attributes.should be attributes
+    event.attributes = {"count" => 5}
+    event.attributes.should be attributes
+    OpenTelemetry::API::Event.new("raw", {"count" => 3}).attributes.should be_empty
   end
 end

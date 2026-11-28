@@ -47,9 +47,6 @@ module OpenTelemetry
       def get_attribute(key)
       end
 
-      def add_event(name)
-      end
-
       def add_event(name = "", & : Event ->)
         yield Event.new(name)
       end

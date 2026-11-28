@@ -70,7 +70,7 @@ module OpenTelemetry
         if inherited_context
           config = Config.new(inherited_context)
         else
-          config = Config.new(Slice(UInt8).new(16, 0), IdGenerator.span_id)
+          config = Config.new(Slice(UInt8).new(16, 0), IdGenerator.span_id || Bytes.new(8, 0))
         end
 
         yield config

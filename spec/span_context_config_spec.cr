@@ -5,24 +5,32 @@ describe OpenTelemetry::API::SpanContext::Config do
     config = OpenTelemetry::API::SpanContext::Config.new(
       Slice(UInt8).new(16),
       Slice(UInt8).new(8))
-    config.@trace_flags.value.should eq 0x00
-    config.@trace_id.should eq Slice(UInt8).new(16)
-    config.@span_id.should eq Slice(UInt8).new(8)
-    config.@parent_id.should be_nil
+    config.trace_flags.value.should eq 0x00
+    config.trace_id.should eq Slice(UInt8).new(16)
+    config.span_id.should eq Slice(UInt8).new(8)
+    config.parent_id.should be_nil
 
     config = OpenTelemetry::API::SpanContext::Config.new(
       Slice(UInt8).new(16),
       Slice(UInt8).new(8),
       Slice(UInt8).new(8))
-    config.@trace_id.should eq Slice(UInt8).new(16)
-    config.@span_id.should eq Slice(UInt8).new(8)
-    config.@parent_id.should eq Slice(UInt8).new(8)
+    config.trace_id.should eq Slice(UInt8).new(16)
+    config.span_id.should eq Slice(UInt8).new(8)
+    config.parent_id.should eq Slice(UInt8).new(8)
+  end
 
-    sctx = OpenTelemetry::API::SpanContext.new
-    config = OpenTelemetry::API::SpanContext::Config.new(sctx)
-    config.@trace_flags.value.should eq 0x00
-    config.@trace_id.should eq Slice(UInt8).new(16)
-    config.@span_id.should eq Slice(UInt8).new(8)
+  it "inherits trace data and uses the previous span ID as the parent" do
+    parent = OpenTelemetry::API::SpanContext.new(
+      Bytes.new(16, 1), Bytes.new(8, 2), Bytes.new(8, 3),
+      OpenTelemetry::API::TraceFlags::Sampled, {"vendor" => "blue"}, true)
+    config = OpenTelemetry::API::SpanContext::Config.new(parent)
+    config.should be_a(OpenTelemetry::API::AbstractSpanContext::AbstractConfig)
+    config.trace_id.should eq parent.trace_id
+    config.span_id.should eq Bytes.new(8, 0)
+    config.parent_id.should eq parent.span_id
+    config.trace_flags.should eq parent.trace_flags
+    config.trace_state.should eq parent.trace_state
+    config.remote.should be_true
   end
 
   it "defines #trace_id" do

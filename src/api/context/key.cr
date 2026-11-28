@@ -11,7 +11,8 @@ module OpenTelemetry
         getter id : CSUUID
         getter context : Context
 
-        def initialize(@name = CSUUID.unique.to_s, @context = Context.current, @id = CSUUID.unique)
+        def initialize(@name = CSUUID.unique.to_s, context = Context.current, @id = CSUUID.unique)
+          @context = context || Context.new
         end
 
         def value
@@ -23,6 +24,9 @@ module OpenTelemetry
         def <=>(other)
           id <=> other.id
         end
+
+        # CSUUID also stores cached timestamps, which don't participate in comparison.
+        def_hash id.bytes
       end
     end
   end

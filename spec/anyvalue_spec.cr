@@ -62,23 +62,23 @@ describe OpenTelemetry::AnyValue do
   end
 
   it "can create an AnyValue for a String" do
-    OpenTelemetry::AnyValue.new("value1")
+    OpenTelemetry::AnyValue.new("value1").raw.should eq OpenTelemetry::Attribute.new("value1")
   end
 
   it "can create an AnyValue for a Bool" do
-    OpenTelemetry::AnyValue.new(true)
+    OpenTelemetry::AnyValue.new(true).raw.should eq OpenTelemetry::Attribute.new(true)
   end
 
   it "can create an AnyValue for an Int32" do
-    OpenTelemetry::AnyValue.new(42)
+    OpenTelemetry::AnyValue.new(42).raw.should eq OpenTelemetry::Attribute.new(42)
   end
 
   it "can create an AnyValue for an Int64" do
-    OpenTelemetry::AnyValue.new(42_i64)
+    OpenTelemetry::AnyValue.new(42_i64).raw.should eq OpenTelemetry::Attribute.new(42_i64)
   end
 
   it "can create an AnyValue for a Float64" do
-    OpenTelemetry::AnyValue.new(42.0)
+    OpenTelemetry::AnyValue.new(42.0).raw.should eq OpenTelemetry::Attribute.new(42.0)
   end
 
   it "can create an AnyValue for an UInt64" do
@@ -87,23 +87,23 @@ describe OpenTelemetry::AnyValue do
   end
 
   it "can create an AnyValue for a String array" do
-    OpenTelemetry::AnyValue.new(["value1", "value2"])
+    OpenTelemetry::AnyValue.new(["value1", "value2"]).raw.should eq OpenTelemetry::Attribute.new(["value1", "value2"])
   end
 
   it "can create an AnyValue for a Bool array" do
-    OpenTelemetry::AnyValue.new([true, false])
+    OpenTelemetry::AnyValue.new([true, false]).raw.should eq OpenTelemetry::Attribute.new([true, false])
   end
 
   it "can create an AnyValue for an Int32 array" do
-    OpenTelemetry::AnyValue.new([42, 84])
+    OpenTelemetry::AnyValue.new([42, 84]).raw.should eq OpenTelemetry::Attribute.new([42, 84])
   end
 
   it "can create an AnyValue for an Int64 array" do
-    OpenTelemetry::AnyValue.new([42_i64, 84_i64])
+    OpenTelemetry::AnyValue.new([42_i64, 84_i64]).raw.should eq OpenTelemetry::Attribute.new([42_i64, 84_i64])
   end
 
   it "can create an AnyValue for a Float64 array" do
-    OpenTelemetry::AnyValue.new([42.0, 84.0])
+    OpenTelemetry::AnyValue.new([42.0, 84.0]).raw.should eq OpenTelemetry::Attribute.new([42.0, 84.0])
   end
 
   it "can append to an AnyValue that contains an array" do
@@ -139,5 +139,52 @@ describe OpenTelemetry::AnyValue do
     attr2[0].should eq 'a'
     attr2[1].should eq 'b'
     attr2[25].should eq 'z'
+  end
+
+  it "replaces the wrapped value, changes type, and rejects unsupported assignments" do
+    value = OpenTelemetry::AnyValue.new(7)
+    value.value = ["one", "two"]
+    value.raw.should eq OpenTelemetry::Attribute.new(["one", "two"])
+    expect_raises(ArgumentError, /not a valid type/) { value.value = :invalid }
+    value.value.should eq ["one", "two"]
+    expect_raises(OverflowError) { OpenTelemetry::AnyValue.new(UInt64::MAX) }
+  end
+
+  it "concatenates arrays after promoting a scalar of each supported type" do
+    batches = [["one"], [true], [2], [3_i64], [4.5]] of OpenTelemetry::ValueArrays
+    batches.each do |batch|
+      item = batch.first
+      value = OpenTelemetry::AnyValue.new(item)
+      value << batch
+      value.value.should eq [item, item]
+    end
+  end
+
+  it "returns nil for out-of-bounds optional lookups and rejects scalar indexing" do
+    value = OpenTelemetry::AnyValue.new(["one"])
+    value[0]?.should eq "one"
+    value[1]?.should be_nil
+    expect_raises(IndexError) { value[1] }
+    text = OpenTelemetry::AnyValue.new("µs")
+    text[0]?.should eq 'µ'
+    text[2]?.should be_nil
+    scalar = OpenTelemetry::AnyValue.new(false)
+    expect_raises(Exception, /Expected Attribute\(Array\)/) { scalar[0] }
+    expect_raises(Exception, /Expected Attribute\(Array\)/) { scalar[0]? }
+  end
+
+  it "writes the wrapped value in both JSON forms" do
+    value = OpenTelemetry::AnyValue.new(["line\nbreak", "µs"])
+    value.to_json.should eq %(["line\\nbreak","µs"])
+    JSON.build { |json| json.array { value.to_json(json) } }.should eq %([["line\\nbreak","µs"]])
+  end
+
+  it "updates array elements for each supported value type" do
+    batches = [["a", "b"], [true, false], [1, 2], [3_i64, 4_i64], [1.5, 2.5]] of OpenTelemetry::ValueArrays
+    batches.each do |batch|
+      value = OpenTelemetry::AnyValue.new(batch.dup)
+      value[0] = batch[1]
+      value.value.should eq [batch[1], batch[1]]
+    end
   end
 end

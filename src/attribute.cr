@@ -10,28 +10,38 @@ module OpenTelemetry
     getter value : K
 
     def self.to_anyvalue(attribute)
-      case val = attribute.value
-      when String
-        Proto::Common::V1::AnyValue.new(string_value: val)
-      when Bool
-        Proto::Common::V1::AnyValue.new(bool_value: val)
-      when Int
-        Proto::Common::V1::AnyValue.new(int_value: val.to_i64)
-      when Float
-        Proto::Common::V1::AnyValue.new(double_value: val.to_f64)
-      when Time
-        Proto::Common::V1::AnyValue.new(string_value: val.iso8601)
-      else
-        Proto::Common::V1::AnyValue.new
-      end
+      {% if parse_type("OpenTelemetry::Proto::Common::V1::AnyValue").resolve? %}
+        case val = attribute.value
+        when String
+          Proto::Common::V1::AnyValue.new(string_value: val)
+        when Bool
+          Proto::Common::V1::AnyValue.new(bool_value: val)
+        when Int
+          Proto::Common::V1::AnyValue.new(int_value: val.to_i64)
+        when Float
+          Proto::Common::V1::AnyValue.new(double_value: val.to_f64)
+        when Time
+          Proto::Common::V1::AnyValue.new(string_value: val.to_rfc3339)
+        else
+          Proto::Common::V1::AnyValue.new
+        end
+      {% else %}
+        raise NotImplementedError.new("Protobuf conversion requires the OpenTelemetry SDK")
+      {% end %}
     end
 
     def self.from_h(hash)
-      new(key: hash["key"], value: hash["value"])
+      from_a({hash["key"], hash["value"]})
     end
 
     def self.from_a(ary)
-      new(key: ary[0], value: ary[1])
+      key = ary[0].as(String)
+      value = ary[1]
+      {% if @type == Attribute %}
+        new(key, value)
+      {% else %}
+        new(key, value.as(K))
+      {% end %}
     end
 
     def initialize(@value)

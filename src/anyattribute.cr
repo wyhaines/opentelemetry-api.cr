@@ -133,11 +133,11 @@ module OpenTelemetry
     end
 
     def to_json
-      "\"#{key}\":#{value.to_json}"
+      "#{key.to_json}:#{value.to_json}"
     end
 
     def to_json(json : JSON::Builder)
-      json.field key, value.to_json(json)
+      json.field key, value
     end
   end
 end

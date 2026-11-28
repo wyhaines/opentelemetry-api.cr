@@ -15,6 +15,15 @@ describe OpenTelemetry::API::Span do
     span.@name.should eq "span2"
   end
 
+  it "builds an unnamed span and returns the object yielded to the block" do
+    yielded = nil
+    span = OpenTelemetry::API::Span.build do |building|
+      building.name.should eq ""
+      yielded = building
+    end
+    span.should be yielded
+  end
+
   it "defines #name" do
     span = OpenTelemetry::API::Span.new("span")
     span.name.should eq "span"
@@ -221,5 +230,48 @@ describe OpenTelemetry::API::Span do
     span.add_event("event2") do |event|
       event.@name.should eq "event2"
     end
+  end
+
+  it "recognizes a 16-digit hex span ID in both MATCH constants" do
+    {OpenTelemetry::API::AbstractSpan::MATCH, OpenTelemetry::API::Span::MATCH}.each do |pattern|
+      pattern.match!("span=abCDef0123456789")["span_id"].should eq "abCDef0123456789"
+      pattern.matches?("abcdef012345678").should be_false
+    end
+  end
+
+  it "returns nil from validation for both byte and other slices" do
+    OpenTelemetry::API::AbstractSpan.validate_id(Bytes.new(8, 1)).should be_nil
+    OpenTelemetry::API::AbstractSpan.validate_id(Slice[1, 2]).should be_nil
+  end
+
+  it "leaves IDs, kind shortcuts, and export methods as no-ops" do
+    span = OpenTelemetry::API::Span.new
+    span.name.should eq ""
+    span.id.should be_nil
+    span.span_id.should be_nil
+    span.client!.should be_nil
+    span.server!.should be_nil
+    span.producer!.should be_nil
+    span.consumer!.should be_nil
+    span.internal!.should be_nil
+    span.kind.should eq OpenTelemetry::API::Span::Kind::Internal
+    span.can_export?.should be_nil
+    span.to_protobuf.should be_nil
+    span.to_json.should be_nil
+    io = IO::Memory.new
+    span.to_json(JSON::Builder.new(io)).should be_nil
+    io.to_s.should be_empty
+  end
+
+  it "yields a temporary event and ignores supplied event attributes" do
+    span = OpenTelemetry::API::Span.new
+    attributes = {"count" => OpenTelemetry::AnyAttribute.new("count", 2)}
+    span.add_event("counted", attributes).should be_nil
+    result = span.add_event do |event|
+      event.name.should eq ""
+      event.name = "temporary"
+    end
+    result.should eq "temporary"
+    span.events.should be_empty
   end
 end

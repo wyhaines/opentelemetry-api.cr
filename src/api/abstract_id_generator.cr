@@ -11,6 +11,10 @@ module OpenTelemetry
 
       abstract def span_id
 
+      private def self.generator
+        raise NotImplementedError.new("self.generator must be implemented in subclasses")
+      end
+
       def self.trace_id
         generator.trace_id
       end

@@ -61,84 +61,63 @@ describe OpenTelemetry::Attribute do
     attr.value.should eq [42.0_f64, 84.0_f64, 42.0_f64]
   end
 
-  it "can create an AnyAttribute for a String" do
-    OpenTelemetry::AnyAttribute.new("key1", "value1")
+  it "uses an empty key for value-only construction" do
+    attr = OpenTelemetry::Attribute.new(12)
+    attr.key.should eq ""
+    attr.value.should eq 12
   end
 
-  it "can create an AnyAttribute for a Bool" do
-    OpenTelemetry::AnyAttribute.new("key2", true)
+  it "constructs attributes from key/value arrays, tuples and hashes" do
+    expected = OpenTelemetry::Attribute(Int32).new("attempts", 3)
+    hash = {"key" => "attempts", "value" => 3}
+    pair = ["attempts", 3]
+    OpenTelemetry::Attribute(Int32).from_h(hash).should eq expected
+    OpenTelemetry::Attribute(Int32).from_a(pair).should eq expected
+    OpenTelemetry::Attribute.from_a({"attempts", 3}).should eq expected
+    inferred = OpenTelemetry::Attribute.from_h(hash)
+    inferred.key.should eq "attempts"
+    inferred.value.should eq 3
+    expect_raises(KeyError) { OpenTelemetry::Attribute.from_h({"key" => "attempts"}) }
+    expect_raises(IndexError) { OpenTelemetry::Attribute.from_a(["attempts"]) }
   end
 
-  it "can create an AnyAttribute for an Int32" do
-    OpenTelemetry::AnyAttribute.new("key3", 42)
+  it "renders the value to an IO and exposes the current named-tuple representation" do
+    attr = OpenTelemetry::Attribute.new("attempts", 3)
+    attr.to_h.should eq({key: 3})
+    io = IO::Memory.new
+    attr.to_s(io)
+    io.to_s.should eq "3"
+    attr.to_s.should eq "3"
   end
 
-  it "can create an AnyAttribute for an Int64" do
-    OpenTelemetry::AnyAttribute.new("key4", 42_i64)
+  it "converts values to Int64, Float64, and Crystal truth values" do
+    integer = OpenTelemetry::Attribute.new("12").to_i
+    integer.should be_a(Int64)
+    integer.should eq 12_i64
+    float = OpenTelemetry::Attribute.new("1.25").to_f
+    float.should be_a(Float64)
+    float.should eq 1.25
+    OpenTelemetry::Attribute.new(false).to_bool.should be_false
+    OpenTelemetry::Attribute.new(0).to_bool.should be_true
+    expect_raises(ArgumentError) { OpenTelemetry::Attribute.new("abc").to_i }
   end
 
-  it "can create an AnyAttribute for a Float64" do
-    OpenTelemetry::AnyAttribute.new("key5", 42.0)
-  end
-
-  it "can create an AnyAttribute for a String array" do
-    OpenTelemetry::AnyAttribute.new("key6", ["value1", "value2"])
-  end
-
-  it "can create an AnyAttribute for a Bool array" do
-    OpenTelemetry::AnyAttribute.new("key7", [true, false])
-  end
-
-  it "can create an AnyAttribute for an Int32 array" do
-    OpenTelemetry::AnyAttribute.new("key8", [42, 84])
-  end
-
-  it "can create an AnyAttribute for an Int64 array" do
-    OpenTelemetry::AnyAttribute.new("key9", [42_i64, 84_i64])
-  end
-
-  it "can create an AnyAttribute for a Float64 array" do
-    OpenTelemetry::AnyAttribute.new("key10", [42.0, 84.0])
-  end
-
-  it "can append to an AnyAttribute that contains an array" do
-    attr = OpenTelemetry::AnyAttribute.new("key11", [42, 84])
-    attr << 42
-    attr.value.should eq [42, 84, 42]
-
-    attr = OpenTelemetry::AnyAttribute.new("key12", ["value1", "value2"])
-    attr << "value3"
-    attr.value.should eq ["value1", "value2", "value3"]
-
-    attr = OpenTelemetry::AnyAttribute.new("key13", [true, false])
-    attr << true
-    attr.value.should eq [true, false, true]
-
-    attr = OpenTelemetry::AnyAttribute.new("key14", [42_i64, 84_i64])
-    attr << 42_i64
-    attr.value.should eq [42_i64, 84_i64, 42_i64]
-
-    attr = OpenTelemetry::AnyAttribute.new("key15", [42.0, 84.0])
-    attr << 42.0
-    attr.value.should eq [42.0_f64, 84.0_f64, 42.0_f64]
-  end
-
-  it "can access the key and value of the stored Attribute within an AnyAttribute" do
-    attr = OpenTelemetry::AnyAttribute.new("key16", "value1")
-    attr.key.should eq "key16"
-    attr.value.should eq "value1"
-  end
-
-  it "can transparently index appropriate attributes" do
-    attr = OpenTelemetry::AnyAttribute.new("key17", [42, 84])
-    attr2 = OpenTelemetry::AnyAttribute.new("key18", "abcdefghijklmnopqrstuvwxyz")
-    attr[0].should eq 42
-    attr[1].should eq 84
-    attr[1] = 43
-    attr[1].should eq 43
-
-    attr2[0].should eq 'a'
-    attr2[1].should eq 'b'
-    attr2[25].should eq 'z'
-  end
+  {% if parse_type("OpenTelemetry::Proto::Common::V1::AnyValue").resolve? %}
+    it "maps values to their protobuf fields when the SDK types are loaded" do
+      attr = OpenTelemetry::Attribute
+      attr.to_anyvalue(attr.new("search")).string_value.should eq "search"
+      attr.to_anyvalue(attr.new(false)).bool_value.should be_false
+      attr.to_anyvalue(attr.new(123)).int_value.should eq 123_i64
+      attr.to_anyvalue(attr.new(1.5)).double_value.should eq 1.5
+      attr.to_anyvalue(attr.new(Time.utc(2026, 2, 3))).string_value.should eq "2026-02-03T00:00:00Z"
+      attr.to_anyvalue(attr.new([2])).should eq OpenTelemetry::Proto::Common::V1::AnyValue.new
+    end
+  {% else %}
+    it "reports the missing protobuf implementation in an API-only installation" do
+      attr = OpenTelemetry::Attribute.new("service", "search")
+      expect_raises(NotImplementedError, /Protobuf conversion requires the OpenTelemetry SDK/) do
+        OpenTelemetry::Attribute.to_anyvalue(attr)
+      end
+    end
+  {% end %}
 end
