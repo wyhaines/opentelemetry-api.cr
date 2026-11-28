@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="generator" content="Crystal Docs 1.4.1">
-<meta name="crystal_docs.project_version" content="0.5.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.0.0">
 <meta name="crystal_docs.project_name" content="opentelemetry-api">
 
 
@@ -13,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="opentelemetry-api">
-  <title>OpenTelemetry::API::Context - opentelemetry-api 0.5.0</title>
+  <title>OpenTelemetry::API::Context - opentelemetry-api 1.0.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -22,9 +23,14 @@
 
 <svg class="hidden">
   <symbol id="octicon-link" viewBox="0 0 16 16">
-    <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
   </symbol>
 </svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
 <div class="sidebar">
   <div class="sidebar-header">
     <div class="search-box">
@@ -39,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.5.0
+        1.0.0
       </span>
     </div>
   </div>
@@ -315,12 +321,16 @@
 <div class="main-content">
 <h1 class="type-name">
 
-  <span class="kind">struct</span> OpenTelemetry::API::Context
+  <span class="kind">
+    struct
+  </span> OpenTelemetry::<wbr>API::<wbr>Context
 
 </h1>
 
 
   <ul class="superclass-hierarchy"><li class="superclass"><a href="../../OpenTelemetry/API/Context.html">OpenTelemetry::API::Context</a></li><li class="superclass"><a href="../../OpenTelemetry/API/AbstractContext.html">OpenTelemetry::API::AbstractContext</a></li><li class="superclass">Struct</li><li class="superclass">Value</li><li class="superclass">Object</li></ul>
+
+
 
 
 
@@ -362,6 +372,7 @@
 
 
 
+  
   <h2>
     <a id="constructors" class="anchor" href="#constructors">
   <svg class="octicon-link" aria-hidden="true">
@@ -385,7 +396,7 @@
   </ul>
 
 
-
+  
   <h2>
     <a id="class-method-summary" class="anchor" href="#class-method-summary">
   <svg class="octicon-link" aria-hidden="true">
@@ -417,6 +428,20 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#attach%28context%3AContext%2C%26%29-class-method" class="signature"><strong>.attach</strong>(context : Context, &)</a>
+        
+          <div class="summary"><p>Yields <em>context</em> and returns the block's result.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#attach%28entries%2C%26%29-class-method" class="signature"><strong>.attach</strong>(entries, &)</a>
+        
+          <div class="summary"><p>Yields a new no-op context and returns the block's result.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#clear-class-method" class="signature"><strong>.clear</strong></a>
         
       </li>
@@ -439,7 +464,7 @@
       <li class="entry-summary">
         <a href="#detach%28token%29-class-method" class="signature"><strong>.detach</strong>(token)</a>
         
-          <div class="summary"><p>Restores the previous Context associated with the current Fiber.</p></div>
+          <div class="summary"><p>Ignores <em>token</em> and returns <code>nil</code>.</p></div>
         
       </li>
     
@@ -464,23 +489,32 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#with%28key%2Cvalues%29-class-method" class="signature"><strong>.with</strong>(key, values)</a>
+        <a href="#with%28key%2Cvalue%2C%26%29-class-method" class="signature"><strong>.with</strong>(key, value, &)</a>
         
-          <div class="summary"><p>Execute a block in a new context with key set to value.</p></div>
+          <div class="summary"><p>Ignores <em>key</em>, yields a new no-op context and <em>value</em>, and returns the block's result.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#with%28values%29-class-method" class="signature"><strong>.with</strong>(values)</a>
+        <a href="#with%28context%3AContext%2C%26%29-class-method" class="signature"><strong>.with</strong>(context : Context, &)</a>
         
-          <div class="summary"><p>@param [String] key The lookup key @param [Hash] values Will be merged with values of the current context  and returned in a new context @param [Callable] Block to execute in a new context @yield [context, values] Yields the newly created context and values   to the block</p></div>
+          <div class="summary"><p>Yields <em>context</em> and returns the block's result.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#with%28values%2C%26%29-class-method" class="signature"><strong>.with</strong>(values, &)</a>
+        
+          <div class="summary"><p>Yields a new no-op context and <em>values</em>, and returns the block's result.</p></div>
         
       </li>
     
   </ul>
 
 
+  
 
+  
   <h2>
     <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
   <svg class="octicon-link" aria-hidden="true">
@@ -542,11 +576,9 @@
 
 
 
-
-
-<div class="methods-inherited">
-  
+  <div class="methods-inherited">
     
+      
 
   <h3>Instance methods inherited from struct <code><a href="../../OpenTelemetry/API/AbstractContext.html">OpenTelemetry::API::AbstractContext</a></code></h3>
   
@@ -598,7 +630,7 @@
   
 
 
-    
+      
 
   <h3>Constructor methods inherited from struct <code><a href="../../OpenTelemetry/API/AbstractContext.html">OpenTelemetry::API::AbstractContext</a></code></h3>
   
@@ -610,7 +642,7 @@
   
 
 
-    
+      
 
   <h3>Class methods inherited from struct <code><a href="../../OpenTelemetry/API/AbstractContext.html">OpenTelemetry::API::AbstractContext</a></code></h3>
   
@@ -631,7 +663,7 @@
     
   
     <a href="../../OpenTelemetry/API/AbstractContext.html#attach%28context%3AContext%29-class-method" class="tooltip">
-      <span>attach(context : Context)<br/>attach(entries)</span>
+      <span>attach(context : Context)<br/>attach(entries)<br/>attach(context : Context, &)<br/>attach(entries, &)</span>
     attach</a>, 
     
   
@@ -675,47 +707,59 @@
     value?</a>, 
     
   
-    <a href="../../OpenTelemetry/API/AbstractContext.html#with%28key%2Cvalues%29-class-method" class="tooltip">
-      <span>with(key, values)<br/>with(context : Context)<br/>with(values)</span>
+    <a href="../../OpenTelemetry/API/AbstractContext.html#with%28key%2Cvalue%2C%26%29-class-method" class="tooltip">
+      <span>with(key, value, &)<br/>with(context : Context, &)<br/>with(values, &)</span>
     with</a>
     
   
 
 
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
   
-    
-
-
-    
-
-
-    
-
-
-  
-    
-
-
-    
-
-
-    
-
-
-  
-    
-
-
-    
-
-
-    
-
-
-  
-</div>
-
-
   <h2>
     <a id="constructor-detail" class="anchor" href="#constructor-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -755,7 +799,7 @@
   
 
 
-
+  
   <h2>
     <a id="class-method-detail" class="anchor" href="#class-method-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -814,6 +858,44 @@
 
         <a class="method-permalink" href="#attach%28entries%29-class-method">#</a>
       </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="attach(context:Context,&amp;)-class-method">
+      <div class="signature">
+        
+        def self.<strong>attach</strong>(context : <a href="../../OpenTelemetry/API/Context.html">Context</a>, &)
+
+        <a class="method-permalink" href="#attach%28context%3AContext%2C%26%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Yields <em>context</em> and returns the block's result.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="attach(entries,&amp;)-class-method">
+      <div class="signature">
+        
+        def self.<strong>attach</strong>(entries, &)
+
+        <a class="method-permalink" href="#attach%28entries%2C%26%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Yields a new no-op context and returns the block's result.</p>
+        </div>
       
       <br/>
       <div>
@@ -887,10 +969,7 @@
       
         <div class="doc">
           
-          <p>Restores the previous Context associated with the current Fiber.
-The supplied token is used to check if the call to detach is balanced
-with a corresponding attach call. A warning is logged if the
-calls are unbalanced.</p>
+          <p>Ignores <em>token</em> and returns <code>nil</code>.</p>
         </div>
       
       <br/>
@@ -955,18 +1034,18 @@ calls are unbalanced.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="with(key,values)-class-method">
+    <div class="entry-detail" id="with(key,value,&amp;)-class-method">
       <div class="signature">
         
-        def self.<strong>with</strong>(key, values)
+        def self.<strong>with</strong>(key, value, &)
 
-        <a class="method-permalink" href="#with%28key%2Cvalues%29-class-method">#</a>
+        <a class="method-permalink" href="#with%28key%2Cvalue%2C%26%29-class-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Execute a block in a new context with key set to value. Restores the
-previous context after the block executes.</p>
+          <p>Ignores <em>key</em>, yields a new no-op context and <em>value</em>, and returns the
+block's result.</p>
         </div>
       
       <br/>
@@ -975,22 +1054,36 @@ previous context after the block executes.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="with(values)-class-method">
+    <div class="entry-detail" id="with(context:Context,&amp;)-class-method">
       <div class="signature">
         
-        def self.<strong>with</strong>(values)
+        def self.<strong>with</strong>(context : <a href="../../OpenTelemetry/API/Context.html">Context</a>, &)
 
-        <a class="method-permalink" href="#with%28values%29-class-method">#</a>
+        <a class="method-permalink" href="#with%28context%3AContext%2C%26%29-class-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>@param [String] key The lookup key
-@param [Hash] values Will be merged with values of the current context
-and returned in a new context
-@param [Callable] Block to execute in a new context
-@yield [context, values] Yields the newly created context and values
-to the block</p>
+          <p>Yields <em>context</em> and returns the block's result.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="with(values,&amp;)-class-method">
+      <div class="signature">
+        
+        def self.<strong>with</strong>(values, &)
+
+        <a class="method-permalink" href="#with%28values%2C%26%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Yields a new no-op context and <em>values</em>, and returns the block's result.</p>
         </div>
       
       <br/>
@@ -1001,7 +1094,9 @@ to the block</p>
   
 
 
+  
 
+  
   <h2>
     <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -1147,7 +1242,6 @@ a default value of <code>CSUUID.unique</code>.</p>
       </div>
     </div>
   
-
 
 
 

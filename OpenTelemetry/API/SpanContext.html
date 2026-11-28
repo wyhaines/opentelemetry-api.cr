@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="generator" content="Crystal Docs 1.4.1">
-<meta name="crystal_docs.project_version" content="0.5.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.0.0">
 <meta name="crystal_docs.project_name" content="opentelemetry-api">
 
 
@@ -13,7 +14,7 @@
 <script type="text/javascript" src="../../js/doc.js"></script>
 
   <meta name="repository-name" content="opentelemetry-api">
-  <title>OpenTelemetry::API::SpanContext - opentelemetry-api 0.5.0</title>
+  <title>OpenTelemetry::API::SpanContext - opentelemetry-api 1.0.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "../../";
   </script>
@@ -22,9 +23,14 @@
 
 <svg class="hidden">
   <symbol id="octicon-link" viewBox="0 0 16 16">
-    <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
   </symbol>
 </svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
 <div class="sidebar">
   <div class="sidebar-header">
     <div class="search-box">
@@ -39,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        0.5.0
+        1.0.0
       </span>
     </div>
   </div>
@@ -315,12 +321,16 @@
 <div class="main-content">
 <h1 class="type-name">
 
-  <span class="kind">struct</span> OpenTelemetry::API::SpanContext
+  <span class="kind">
+    struct
+  </span> OpenTelemetry::<wbr>API::<wbr>SpanContext
 
 </h1>
 
 
   <ul class="superclass-hierarchy"><li class="superclass"><a href="../../OpenTelemetry/API/SpanContext.html">OpenTelemetry::API::SpanContext</a></li><li class="superclass"><a href="../../OpenTelemetry/API/AbstractSpanContext.html">OpenTelemetry::API::AbstractSpanContext</a></li><li class="superclass">Struct</li><li class="superclass">Value</li><li class="superclass">Object</li></ul>
+
+
 
 
 
@@ -362,6 +372,7 @@
 
 
 
+  
   <h2>
     <a id="constructors" class="anchor" href="#constructors">
   <svg class="octicon-link" aria-hidden="true">
@@ -373,17 +384,17 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28trace_id%3ASlice%28UInt8%29%2Cspan_id%3ASlice%28UInt8%29%2Cparent_id%3ASlice%28UInt8%29%3F%2Ctrace_flags%3AOpenTelemetry%3A%3AAPI%3A%3ATraceFlags%2Ctrace_state%3AHash%28String%2CString%29%2Cremote%3ABool%3Dfalse%29-class-method" class="signature"><strong>.new</strong>(trace_id : Slice(UInt8), span_id : Slice(UInt8), parent_id : Slice(UInt8)?, trace_flags : OpenTelemetry::API::TraceFlags, trace_state : Hash(String, String), remote : Bool = <span class="n">false</span>)</a>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#new%28inherited_context%3ASpanContext%29-class-method" class="signature"><strong>.new</strong>(inherited_context : SpanContext)</a>
+        <a href="#new%28trace_id%3ASlice%28UInt8%29%2Cspan_id%3ASlice%28UInt8%29%2Cparent_id%3ASlice%28UInt8%29%7CNil%2Ctrace_flags%3AOpenTelemetry%3A%3AAPI%3A%3ATraceFlags%2Ctrace_state%3AHash%28String%2CString%29%2Cremote%3ABool%3Dfalse%29-class-method" class="signature"><strong>.new</strong>(trace_id : Slice(UInt8), span_id : Slice(UInt8), parent_id : Slice(UInt8) | Nil, trace_flags : OpenTelemetry::API::TraceFlags, trace_state : Hash(String, String), remote : Bool = <span class="n">false</span>)</a>
         
       </li>
     
       <li class="entry-summary">
         <a href="#new%28configuration%3AConfig%29-class-method" class="signature"><strong>.new</strong>(configuration : Config)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28inherited_context%3ASpanContext%29-class-method" class="signature"><strong>.new</strong>(inherited_context : SpanContext)</a>
         
       </li>
     
@@ -395,7 +406,7 @@
   </ul>
 
 
-
+  
   <h2>
     <a id="class-method-summary" class="anchor" href="#class-method-summary">
   <svg class="octicon-link" aria-hidden="true">
@@ -407,14 +418,16 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#build%28inherited_context%3ASpanContext%3F%3Dnil%2C%26%29-class-method" class="signature"><strong>.build</strong>(inherited_context : SpanContext? = <span class="n">nil</span>, &)</a>
+        <a href="#build%28inherited_context%3ASpanContext%7CNil%3Dnil%2C%26%29-class-method" class="signature"><strong>.build</strong>(inherited_context : SpanContext | Nil = <span class="n">nil</span>, &)</a>
         
       </li>
     
   </ul>
 
 
+  
 
+  
   <h2>
     <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
   <svg class="octicon-link" aria-hidden="true">
@@ -455,14 +468,14 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#parent_id%3ASlice%28UInt8%29%3F-instance-method" class="signature"><strong>#parent_id</strong> : Slice(UInt8)?</a>
+        <a href="#parent_id%3ASlice%28UInt8%29%7CNil-instance-method" class="signature"><strong>#parent_id</strong> : Slice(UInt8) | Nil</a>
         
           <div class="summary"><p>This is probably going to be a property</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#parent_id%3D%28parent_id%3ASlice%28UInt8%29%3F%29-instance-method" class="signature"><strong>#parent_id=</strong>(parent_id : Slice(UInt8)?)</a>
+        <a href="#parent_id%3D%28parent_id%3ASlice%28UInt8%29%7CNil%29-instance-method" class="signature"><strong>#parent_id=</strong>(parent_id : Slice(UInt8) | Nil)</a>
         
       </li>
     
@@ -522,14 +535,14 @@
       <li class="entry-summary">
         <a href="#trace_state%3AHash%28String%2CString%29-instance-method" class="signature"><strong>#trace_state</strong> : Hash(String, String)</a>
         
-          <div class="summary"><p><span class="flag orange">TODO</span>  We're currenty playing fast and loose with TraceState.</p></div>
+          <div class="summary"><p><span class="flag purple">NOTE</span>  We're currenty playing fast and loose with TraceState.</p></div>
         
       </li>
     
       <li class="entry-summary">
         <a href="#trace_state%3D%28trace_state%3AHash%28String%2CString%29%29-instance-method" class="signature"><strong>#trace_state=</strong>(trace_state : Hash(String, String))</a>
         
-          <div class="summary"><p><span class="flag orange">TODO</span>  We're currenty playing fast and loose with TraceState.</p></div>
+          <div class="summary"><p><span class="flag purple">NOTE</span>  We're currenty playing fast and loose with TraceState.</p></div>
         
       </li>
     
@@ -544,11 +557,9 @@
 
 
 
-
-
-<div class="methods-inherited">
-  
+  <div class="methods-inherited">
     
+      
 
   <h3>Instance methods inherited from struct <code><a href="../../OpenTelemetry/API/AbstractSpanContext.html">OpenTelemetry::API::AbstractSpanContext</a></code></h3>
   
@@ -578,13 +589,13 @@
     is_valid</a>, 
     
   
-    <a href="../../OpenTelemetry/API/AbstractSpanContext.html#parent_id%3ASlice%28UInt8%29%3F-instance-method" class="tooltip">
-      <span>parent_id : Slice(UInt8)?</span>
+    <a href="../../OpenTelemetry/API/AbstractSpanContext.html#parent_id%3ASlice%28UInt8%29%7CNil-instance-method" class="tooltip">
+      <span>parent_id : Slice(UInt8) | Nil</span>
     parent_id</a>, 
     
   
-    <a href="../../OpenTelemetry/API/AbstractSpanContext.html#parent_id%3D%28parent_id%3ASlice%28UInt8%29%3F%29-instance-method" class="tooltip">
-      <span>parent_id=(parent_id : Slice(UInt8)?)</span>
+    <a href="../../OpenTelemetry/API/AbstractSpanContext.html#parent_id%3D%28parent_id%3ASlice%28UInt8%29%7CNil%29-instance-method" class="tooltip">
+      <span>parent_id=(parent_id : Slice(UInt8) | Nil)</span>
     parent_id=</a>, 
     
   
@@ -650,7 +661,7 @@
   
 
 
-    
+      
 
   <h3>Constructor methods inherited from struct <code><a href="../../OpenTelemetry/API/AbstractSpanContext.html">OpenTelemetry::API::AbstractSpanContext</a></code></h3>
   
@@ -662,52 +673,64 @@
   
 
 
-    
+      
 
   <h3>Class methods inherited from struct <code><a href="../../OpenTelemetry/API/AbstractSpanContext.html">OpenTelemetry::API::AbstractSpanContext</a></code></h3>
   
   
-    <a href="../../OpenTelemetry/API/AbstractSpanContext.html#build%28inherited_context%3ASpanContext%3F%3Dnil%29-class-method" class="tooltip">
-      <span>build(inherited_context : SpanContext? = <span class="n">nil</span>)</span>
+    <a href="../../OpenTelemetry/API/AbstractSpanContext.html#build%28inherited_context%3ASpanContext%7CNil%3Dnil%29-class-method" class="tooltip">
+      <span>build(inherited_context : SpanContext | Nil = <span class="n">nil</span>)</span>
     build</a>
     
   
 
 
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
   
-    
-
-
-    
-
-
-    
-
-
-  
-    
-
-
-    
-
-
-    
-
-
-  
-    
-
-
-    
-
-
-    
-
-
-  
-</div>
-
-
   <h2>
     <a id="constructor-detail" class="anchor" href="#constructor-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -717,26 +740,12 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(trace_id:Slice(UInt8),span_id:Slice(UInt8),parent_id:Slice(UInt8)?,trace_flags:OpenTelemetry::API::TraceFlags,trace_state:Hash(String,String),remote:Bool=false)-class-method">
+    <div class="entry-detail" id="new(trace_id:Slice(UInt8),span_id:Slice(UInt8),parent_id:Slice(UInt8)|Nil,trace_flags:OpenTelemetry::API::TraceFlags,trace_state:Hash(String,String),remote:Bool=false)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(trace_id : Slice(UInt8), span_id : Slice(UInt8), parent_id : Slice(UInt8)?, trace_flags : <a href="../../OpenTelemetry/API/TraceFlags.html">OpenTelemetry::API::TraceFlags</a>, trace_state : Hash(String, String), remote : Bool = <span class="n">false</span>)
+        def self.<strong>new</strong>(trace_id : Slice(UInt8), span_id : Slice(UInt8), parent_id : Slice(UInt8) | Nil, trace_flags : <a href="../../OpenTelemetry/API/TraceFlags.html">OpenTelemetry::API::TraceFlags</a>, trace_state : Hash(String, String), remote : Bool = <span class="n">false</span>)
 
-        <a class="method-permalink" href="#new%28trace_id%3ASlice%28UInt8%29%2Cspan_id%3ASlice%28UInt8%29%2Cparent_id%3ASlice%28UInt8%29%3F%2Ctrace_flags%3AOpenTelemetry%3A%3AAPI%3A%3ATraceFlags%2Ctrace_state%3AHash%28String%2CString%29%2Cremote%3ABool%3Dfalse%29-class-method">#</a>
-      </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="new(inherited_context:SpanContext)-class-method">
-      <div class="signature">
-        
-        def self.<strong>new</strong>(inherited_context : <a href="../../OpenTelemetry/API/SpanContext.html">SpanContext</a>)
-
-        <a class="method-permalink" href="#new%28inherited_context%3ASpanContext%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28trace_id%3ASlice%28UInt8%29%2Cspan_id%3ASlice%28UInt8%29%2Cparent_id%3ASlice%28UInt8%29%7CNil%2Ctrace_flags%3AOpenTelemetry%3A%3AAPI%3A%3ATraceFlags%2Ctrace_state%3AHash%28String%2CString%29%2Cremote%3ABool%3Dfalse%29-class-method">#</a>
       </div>
       
       <br/>
@@ -751,6 +760,20 @@
         def self.<strong>new</strong>(configuration : <a href="../../OpenTelemetry/API/SpanContext/Config.html">Config</a>)
 
         <a class="method-permalink" href="#new%28configuration%3AConfig%29-class-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(inherited_context:SpanContext)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(inherited_context : <a href="../../OpenTelemetry/API/SpanContext.html">SpanContext</a>)
+
+        <a class="method-permalink" href="#new%28inherited_context%3ASpanContext%29-class-method">#</a>
       </div>
       
       <br/>
@@ -775,7 +798,7 @@
   
 
 
-
+  
   <h2>
     <a id="class-method-detail" class="anchor" href="#class-method-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -785,12 +808,12 @@
     Class Method Detail
   </h2>
   
-    <div class="entry-detail" id="build(inherited_context:SpanContext?=nil,&amp;)-class-method">
+    <div class="entry-detail" id="build(inherited_context:SpanContext|Nil=nil,&amp;)-class-method">
       <div class="signature">
         
-        def self.<strong>build</strong>(inherited_context : <a href="../../OpenTelemetry/API/SpanContext.html">SpanContext</a>? = <span class="n">nil</span>, &)
+        def self.<strong>build</strong>(inherited_context : <a href="../../OpenTelemetry/API/SpanContext.html">SpanContext</a> | Nil = <span class="n">nil</span>, &)
 
-        <a class="method-permalink" href="#build%28inherited_context%3ASpanContext%3F%3Dnil%2C%26%29-class-method">#</a>
+        <a class="method-permalink" href="#build%28inherited_context%3ASpanContext%7CNil%3Dnil%2C%26%29-class-method">#</a>
       </div>
       
       <br/>
@@ -801,7 +824,9 @@
   
 
 
+  
 
+  
   <h2>
     <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
   <svg class="octicon-link" aria-hidden="true">
@@ -891,12 +916,12 @@
       </div>
     </div>
   
-    <div class="entry-detail" id="parent_id:Slice(UInt8)?-instance-method">
+    <div class="entry-detail" id="parent_id:Slice(UInt8)|Nil-instance-method">
       <div class="signature">
         
-        def <strong>parent_id</strong> : Slice(UInt8)?
+        def <strong>parent_id</strong> : Slice(UInt8) | Nil
 
-        <a class="method-permalink" href="#parent_id%3ASlice%28UInt8%29%3F-instance-method">#</a>
+        <a class="method-permalink" href="#parent_id%3ASlice%28UInt8%29%7CNil-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -914,12 +939,12 @@
       </div>
     </div>
   
-    <div class="entry-detail" id="parent_id=(parent_id:Slice(UInt8)?)-instance-method">
+    <div class="entry-detail" id="parent_id=(parent_id:Slice(UInt8)|Nil)-instance-method">
       <div class="signature">
         
-        def <strong>parent_id=</strong>(parent_id : Slice(UInt8)?)
+        def <strong>parent_id=</strong>(parent_id : Slice(UInt8) | Nil)
 
-        <a class="method-permalink" href="#parent_id%3D%28parent_id%3ASlice%28UInt8%29%3F%29-instance-method">#</a>
+        <a class="method-permalink" href="#parent_id%3D%28parent_id%3ASlice%28UInt8%29%7CNil%29-instance-method">#</a>
       </div>
       
       <br/>
@@ -1100,7 +1125,7 @@
       
         <div class="doc">
           
-          <p><span class="flag orange">TODO</span>  We're currenty playing fast and loose with TraceState. TraceState, per the spec,
+          <p><span class="flag purple">NOTE</span>  We're currenty playing fast and loose with TraceState. TraceState, per the spec,
 should be immutable, however, so this will need to be revised.</p>
         </div>
       
@@ -1120,7 +1145,7 @@ should be immutable, however, so this will need to be revised.</p>
       
         <div class="doc">
           
-          <p><span class="flag orange">TODO</span>  We're currenty playing fast and loose with TraceState. TraceState, per the spec,
+          <p><span class="flag purple">NOTE</span>  We're currenty playing fast and loose with TraceState. TraceState, per the spec,
 should be immutable, however, so this will need to be revised.</p>
         </div>
       
@@ -1149,7 +1174,6 @@ should be immutable, however, so this will need to be revised.</p>
       </div>
     </div>
   
-
 
 
 
