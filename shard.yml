@@ -11,10 +11,10 @@ license: "Apache 2.0"
 dependencies:
   splay_tree_map:
     github: wyhaines/splay_tree_map.cr
-    version: ">= 0.4.0"
+    version: "~> 1.0"
   csuuid:
     github: wyhaines/csuuid.cr
-    version: ">= 1.0.2"
+    version: "~> 1.1"
 
 development_dependencies:
   ameba:
