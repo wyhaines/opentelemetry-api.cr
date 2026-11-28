@@ -52,7 +52,7 @@ module OpenTelemetry
     end
 
     def to_h
-      {key: value}
+      {key => value}
     end
 
     def to_s(io : IO) : Nil

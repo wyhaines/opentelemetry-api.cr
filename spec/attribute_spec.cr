@@ -81,9 +81,9 @@ describe OpenTelemetry::Attribute do
     expect_raises(IndexError) { OpenTelemetry::Attribute.from_a(["attempts"]) }
   end
 
-  it "renders the value to an IO and exposes the current named-tuple representation" do
+  it "renders the value to an IO and converts to a hash keyed by attribute name" do
     attr = OpenTelemetry::Attribute.new("attempts", 3)
-    attr.to_h.should eq({key: 3})
+    attr.to_h.should eq({"attempts" => 3})
     io = IO::Memory.new
     attr.to_s(io)
     io.to_s.should eq "3"
