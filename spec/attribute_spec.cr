@@ -110,7 +110,27 @@ describe OpenTelemetry::Attribute do
       attr.to_anyvalue(attr.new(123)).int_value.should eq 123_i64
       attr.to_anyvalue(attr.new(1.5)).double_value.should eq 1.5
       attr.to_anyvalue(attr.new(Time.utc(2026, 2, 3))).string_value.should eq "2026-02-03T00:00:00Z"
-      attr.to_anyvalue(attr.new([2])).should eq OpenTelemetry::Proto::Common::V1::AnyValue.new
+    end
+
+    it "maps each supported AnyAttribute array to protobuf array elements" do
+      arrays = [["one", "two"], [true, false], [2, 3], [4_i64, 5_i64], [1.5, 2.5]] of OpenTelemetry::ValueArrays
+      strings, bools, int32s, int64s, floats = arrays.map do |value|
+        attribute = OpenTelemetry::AnyAttribute.new("samples", value)
+        OpenTelemetry::Attribute.to_anyvalue(attribute).array_value.not_nil!.values.not_nil!
+      end
+
+      strings.map(&.string_value).should eq ["one", "two"]
+      bools.map(&.bool_value).should eq [true, false]
+      int32s.map(&.int_value).should eq [2_i64, 3_i64]
+      int64s.map(&.int_value).should eq [4_i64, 5_i64]
+      floats.map(&.double_value).should eq [1.5, 2.5]
+    end
+
+    it "converts nested arrays recursively, including empty inner arrays" do
+      attribute = OpenTelemetry::Attribute.new([[2, 3], [] of Int32, [5]])
+      elements = OpenTelemetry::Attribute.to_anyvalue(attribute).array_value.not_nil!.values.not_nil!
+      nested = elements.map { |element| element.array_value.not_nil!.values.not_nil!.map(&.int_value) }
+      nested.should eq [[2_i64, 3_i64], [] of Int64, [5_i64]]
     end
   {% else %}
     it "reports the missing protobuf implementation in an API-only installation" do

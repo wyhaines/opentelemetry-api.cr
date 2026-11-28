@@ -11,23 +11,30 @@ module OpenTelemetry
 
     def self.to_anyvalue(attribute)
       {% if parse_type("OpenTelemetry::Proto::Common::V1::AnyValue").resolve? %}
-        case val = attribute.value
-        when String
-          Proto::Common::V1::AnyValue.new(string_value: val)
-        when Bool
-          Proto::Common::V1::AnyValue.new(bool_value: val)
-        when Int
-          Proto::Common::V1::AnyValue.new(int_value: val.to_i64)
-        when Float
-          Proto::Common::V1::AnyValue.new(double_value: val.to_f64)
-        when Time
-          Proto::Common::V1::AnyValue.new(string_value: val.to_rfc3339)
-        else
-          Proto::Common::V1::AnyValue.new
-        end
+        value_to_anyvalue(attribute.value)
       {% else %}
         raise NotImplementedError.new("Protobuf conversion requires the OpenTelemetry SDK")
       {% end %}
+    end
+
+    private def self.value_to_anyvalue(value) : Proto::Common::V1::AnyValue
+      case value
+      when String
+        Proto::Common::V1::AnyValue.new(string_value: value)
+      when Bool
+        Proto::Common::V1::AnyValue.new(bool_value: value)
+      when Int
+        Proto::Common::V1::AnyValue.new(int_value: value.to_i64)
+      when Float
+        Proto::Common::V1::AnyValue.new(double_value: value.to_f64)
+      when Time
+        Proto::Common::V1::AnyValue.new(string_value: value.to_rfc3339)
+      when Array
+        array = Proto::Common::V1::ArrayValue.new(values: value.map { |element| value_to_anyvalue(element) })
+        Proto::Common::V1::AnyValue.new(array_value: array)
+      else
+        Proto::Common::V1::AnyValue.new
+      end
     end
 
     def self.from_h(hash)
