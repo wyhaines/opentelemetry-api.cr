@@ -28,13 +28,20 @@ describe OpenTelemetry::API::Event do
     e.name.should eq "Event2"
   end
 
-  it "defines #timestamp" do
-    e = OpenTelemetry::API::Event.new("Event")
-    e.timestamp.should be_a(Time::Span)
+  it "sets #timestamp from the monotonic clock for each event" do
+    before = Time.instant
+    event = OpenTelemetry::API::Event.new("Event")
+    later_event = OpenTelemetry::API::Event.new("Later event")
+    after = Time.instant
+
+    event.timestamp.should be_a(Time::Instant)
+    event.timestamp.should be >= before
+    later_event.timestamp.should be >= event.timestamp
+    later_event.timestamp.should be <= after
   end
 
   it "defines #timestamp=" do
-    ts = Time.monotonic
+    ts = Time.instant
     e = OpenTelemetry::API::Event.new("Event")
     e.timestamp = ts
     e.timestamp.should eq ts

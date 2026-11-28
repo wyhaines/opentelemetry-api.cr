@@ -2,7 +2,7 @@ module OpenTelemetry
   module API
     class Event < OpenTelemetry::API::AbstractEvent
       property name : String = ""
-      property timestamp : Time::Span = Time.monotonic
+      property timestamp : Time::Instant = Time.instant
       property wall_timestamp : Time = Time.utc
       getter attributes : Hash(String, AnyAttribute) = {} of String => AnyAttribute
       property parent_span : Span? = nil

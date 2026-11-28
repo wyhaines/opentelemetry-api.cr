@@ -35,17 +35,22 @@ describe OpenTelemetry::API::Span do
     span.name.should eq "span2"
   end
 
-  it "defines #start" do
+  it "sets #start from the monotonic clock for each span" do
+    before = Time.instant
     span = OpenTelemetry::API::Span.new("span")
-    span.start.should be_a(Time::Span)
-    span.start.should be < Time.monotonic
+    later_span = OpenTelemetry::API::Span.new("later span")
+    after = Time.instant
+
+    span.start.should be_a(Time::Instant)
+    span.start.should be >= before
+    later_span.start.should be >= span.start
+    later_span.start.should be <= after
   end
 
   it "defines #start=" do
     span = OpenTelemetry::API::Span.new("span")
-    actual_start = Time.monotonic
+    actual_start = Time.instant
     span.start = actual_start
-    span.start.should be_a(Time::Span)
     span.start.should eq actual_start
   end
 
@@ -70,10 +75,23 @@ describe OpenTelemetry::API::Span do
 
   it "defines #finish=" do
     span = OpenTelemetry::API::Span.new("span")
-    actual_finish = Time.monotonic
+    actual_finish = Time.instant
     span.finish = actual_finish
-    span.finish.should be_a(Time::Span)
+    span.finish.should be_a(Time::Instant)
     span.finish.should eq actual_finish
+
+    span.finish = nil
+    span.finish.should be_nil
+  end
+
+  it "measures a non-negative duration from #start to #finish" do
+    span = OpenTelemetry::API::Span.new("span")
+    span.finish = Time.instant
+
+    finish = span.finish || fail("Expected a span finish time")
+    duration = finish - span.start
+    duration.should be_a(Time::Span)
+    duration.should be >= Time::Span.zero
   end
 
   it "defines #wall_finish" do

@@ -31,17 +31,17 @@ module OpenTelemetry
       abstract def name : String
       abstract def name=(name : String)
 
-      # This is probably a property
-      abstract def start : Time::Span
-      abstract def start=(start : Time::Span) # Time::Span = Time.monotonic
+      # Monotonic start time, initialized with `Time.instant`.
+      abstract def start : Time::Instant
+      abstract def start=(start : Time::Instant)
 
       # This is probably a property
       abstract def wall_start : Time
       abstract def wall_start=(wall_start : Time) # Time = Time.utc
 
-      # This is probably a property
-      abstract def finish : Time::Span?
-      abstract def finish=(finish : Time::Span?) # Time::Span = nil
+      # Monotonic finish time, which defaults to `nil`.
+      abstract def finish : Time::Instant?
+      abstract def finish=(finish : Time::Instant?)
 
       # This is probably a property
       abstract def wall_finish : Time?

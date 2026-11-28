@@ -4,8 +4,9 @@ module OpenTelemetry
       abstract def name : String
       abstract def name=(name : String)
 
-      abstract def timestamp : Time::Span
-      abstract def timestamp=(timestamp : Time::Span) # default to Time.monotonic
+      # Monotonic event timestamp, initialized with `Time.instant`.
+      abstract def timestamp : Time::Instant
+      abstract def timestamp=(timestamp : Time::Instant)
 
       abstract def wall_timestamp : Time
       abstract def wall_timestamp=(wall_timestamp : Time) # default to Time.utc
