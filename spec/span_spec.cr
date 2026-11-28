@@ -257,9 +257,15 @@ describe OpenTelemetry::API::Span do
     end
   end
 
-  it "returns nil from validation for both byte and other slices" do
-    OpenTelemetry::API::AbstractSpan.validate_id(Bytes.new(8, 1)).should be_nil
-    OpenTelemetry::API::AbstractSpan.validate_id(Slice[1, 2]).should be_nil
+  it "validates span IDs given as bytes or hex strings" do
+    OpenTelemetry::API::AbstractSpan.validate_id(Bytes.new(8, 1)).should be_true
+    OpenTelemetry::API::AbstractSpan.validate_id(Bytes.new(8, 0)).should be_false
+    OpenTelemetry::API::AbstractSpan.validate_id(Bytes.new(16, 1)).should be_false
+    OpenTelemetry::API::AbstractSpan.validate_id("abCDef0123456789").should be_true
+    OpenTelemetry::API::AbstractSpan.validate_id("0000000000000000").should be_false
+    OpenTelemetry::API::AbstractSpan.validate_id("abcdef012345678").should be_false
+    OpenTelemetry::API::AbstractSpan.validate_id("span=abCDef0123456789").should be_false
+    OpenTelemetry::API::Span.validate_id("abCDef0123456789").should be_true
   end
 
   it "leaves IDs, kind shortcuts, and export methods as no-ops" do

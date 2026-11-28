@@ -10,12 +10,14 @@ module OpenTelemetry
 
       MATCH = /(?<span_id>[A-Fa-f0-9]{16})/
 
+      # Returns true if *id* is a valid span ID: 8 bytes, not all zero.
       def self.validate_id(id : Slice(UInt8))
-        # validate_id(id.hexstring)
+        validate_id(id.hexstring)
       end
 
-      def self.validate_id(id : Slice)
-        # !!MATCH.match id
+      # Returns true if *id* is 16 hex digits, not all zero.
+      def self.validate_id(id : String)
+        id.size == 16 && MATCH.matches?(id) && id.each_char.any? { |char| char != '0' }
       end
 
       def self.build(name = "", &)
@@ -88,8 +90,6 @@ module OpenTelemetry
       abstract def [](key)
 
       abstract def get_attribute(key)
-
-      abstract def add_event(name)
 
       abstract def add_event(name = "", &blk : Event ->) # yield event to block
 

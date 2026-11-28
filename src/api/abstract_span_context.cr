@@ -53,9 +53,6 @@ module OpenTelemetry
       abstract def []?(val)
 
       abstract def []=(val, val2)
-
-      def self.build(inherited_context : SpanContext? = nil)
-      end
     end
   end
 end

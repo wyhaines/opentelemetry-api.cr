@@ -81,6 +81,19 @@ describe OpenTelemetry::API::SpanContext do
       parent.trace_id, Bytes.new(8, 3), parent.span_id, parent.trace_flags, parent.trace_state)
   end
 
+  it "builds without a block" do
+    root = OpenTelemetry::API::SpanContext.build
+    root.should be_a OpenTelemetry::API::SpanContext
+    root.trace_id.should eq Bytes.new(16, 0)
+
+    parent = OpenTelemetry::API::SpanContext.new(
+      Bytes.new(16, 1), Bytes.new(8, 2), nil,
+      OpenTelemetry::API::TraceFlags::Sampled, {"vendor" => "blue"})
+    child = OpenTelemetry::API::SpanContext.build(parent)
+    child.trace_id.should eq parent.trace_id
+    child.parent_id.should eq parent.span_id
+  end
+
   it "copies the supplied config fields when constructed directly" do
     config = OpenTelemetry::API::SpanContext::Config.new(Bytes.new(16, 1), Bytes.new(8, 2), Bytes.new(8, 3))
     config.trace_flags = OpenTelemetry::API::TraceFlags::Sampled
@@ -88,12 +101,5 @@ describe OpenTelemetry::API::SpanContext do
     config.remote = true
     OpenTelemetry::API::SpanContext.new(config).should eq OpenTelemetry::API::SpanContext.new(
       config.trace_id, config.span_id, config.parent_id, config.trace_flags, config.trace_state, true)
-  end
-end
-
-describe OpenTelemetry::API::AbstractSpanContext do
-  it "returns nil from the abstract builder" do
-    OpenTelemetry::API::AbstractSpanContext.build.should be_nil
-    OpenTelemetry::API::AbstractSpanContext.build(OpenTelemetry::API::SpanContext.new).should be_nil
   end
 end
