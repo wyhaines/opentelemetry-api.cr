@@ -19,12 +19,6 @@ module OpenTelemetry
       def self.create_key(name)
       end
 
-      def self.attach(context)
-      end
-
-      def self.attach(entries)
-      end
-
       # Restores the previous Context associated with the current Fiber.
       # The supplied token is used to check if the call to detach is balanced
       # with a corresponding attach call. A warning is logged if the
@@ -32,32 +26,12 @@ module OpenTelemetry
       def self.detach(token)
       end
 
-      def self.attach(context)
-      end
-
       def self.attach(entries)
-      end
-
-      # Executes a block with ctx as the current context. It restores
-      # the previous context upon exiting.
-      def self.with(context)
-      end
-
-      def self.with(entries)
-      end
-
-      # Execute a block in a new context with key set to value. Restores the
-      # previous context after the block executes.
-      def self.with(key, value)
-      end
-
-      def self.with(key, value)
       end
 
       # Execute a block in a new context where its values are merged with the
       # incoming values. Restores the previous context after the block executes.
 
-      # @param [String] key The lookup key
       # @param [Hash] values Will be merged with values of the current context
       #  and returned in a new context
       # @param [Callable] Block to execute in a new context
@@ -66,6 +40,9 @@ module OpenTelemetry
       def self.with(values)
       end
 
+      # Execute a block in a new context with key set to value. Restores the
+      # previous context after the block executes.
+      # @param [String] key The lookup key
       def self.with(key, values)
       end
 
@@ -91,9 +68,6 @@ module OpenTelemetry
       end
 
       def initialize
-      end
-
-      def initialize(entries)
       end
 
       def initialize(entries)

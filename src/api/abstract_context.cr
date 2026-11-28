@@ -26,14 +26,6 @@ module OpenTelemetry
         raise NotImplementedError.new("self.create_key must be implemented in subclasses")
       end
 
-      def self.attach(context : Context)
-        raise NotImplementedError.new("self.attach must be implemented in subclasses")
-      end
-
-      def self.attach(entries)
-        raise NotImplementedError.new("self.attach must be implemented in subclasses")
-      end
-
       # Restores the previous Context associated with the current Fiber.
       # The supplied token is used to check if the call to detach is balanced
       # with a corresponding attach call. A warning is logged if the
@@ -56,24 +48,9 @@ module OpenTelemetry
         raise NotImplementedError.new("self.with must be implemented in subclasses")
       end
 
-      def self.with(entries)
-        raise NotImplementedError.new("self.with must be implemented in subclasses")
-      end
-
-      # Execute a block in a new context with key set to value. Restores the
-      # previous context after the block executes.
-      def self.with(key, value)
-        raise NotImplementedError.new("self.with must be implemented in subclasses")
-      end
-
-      def self.with(key, value)
-        raise NotImplementedError.new("self.with must be implemented in subclasses")
-      end
-
       # Execute a block in a new context where its values are merged with the
       # incoming values. Restores the previous context after the block executes.
 
-      # @param [String] key The lookup key
       # @param [Hash] values Will be merged with values of the current context
       #  and returned in a new context
       # @param [Callable] Block to execute in a new context
@@ -83,6 +60,9 @@ module OpenTelemetry
         raise NotImplementedError.new("self.with must be implemented in subclasses")
       end
 
+      # Execute a block in a new context with key set to value. Restores the
+      # previous context after the block executes.
+      # @param [String] key The lookup key
       def self.with(key, values)
         raise NotImplementedError.new("self.with must be implemented in subclasses")
       end
