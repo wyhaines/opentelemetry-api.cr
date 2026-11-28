@@ -26,10 +26,8 @@ module OpenTelemetry
         raise NotImplementedError.new("self.create_key must be implemented in subclasses")
       end
 
-      # Restores the previous Context associated with the current Fiber.
-      # The supplied token is used to check if the call to detach is balanced
-      # with a corresponding attach call. A warning is logged if the
-      # calls are unbalanced.
+      # Restores the previous context for the current fiber. The *token*
+      # identifies the corresponding `attach` call.
       def self.detach(token)
         raise NotImplementedError.new("self.detach must be implemented in subclasses")
       end
@@ -42,28 +40,35 @@ module OpenTelemetry
         raise NotImplementedError.new("self.attach must be implemented in subclasses")
       end
 
-      # Executes a block with ctx as the current context. It restores
-      # the previous context upon exiting.
-      def self.with(context : Context)
+      # Attaches *context*, yields it, and detaches it when the block exits.
+      # Returns the block's result.
+      def self.attach(context : Context, &)
+        raise NotImplementedError.new("self.attach must be implemented in subclasses")
+      end
+
+      # Attaches a new context built from *entries*, yields it, and detaches it
+      # when the block exits. Returns the block's result.
+      def self.attach(entries, &)
+        raise NotImplementedError.new("self.attach must be implemented in subclasses")
+      end
+
+      # Yields *context* as the current context and restores the previous context
+      # when the block exits. Returns the block's result.
+      def self.with(context : Context, &)
         raise NotImplementedError.new("self.with must be implemented in subclasses")
       end
 
-      # Execute a block in a new context where its values are merged with the
-      # incoming values. Restores the previous context after the block executes.
-
-      # @param [Hash] values Will be merged with values of the current context
-      #  and returned in a new context
-      # @param [Callable] Block to execute in a new context
-      # @yield [context, values] Yields the newly created context and values
-      #   to the block
-      def self.with(values)
+      # Merges *values* into a new context derived from the current context.
+      # Yields the new context and *values*, then restores the previous context
+      # when the block exits. Returns the block's result.
+      def self.with(values, &)
         raise NotImplementedError.new("self.with must be implemented in subclasses")
       end
 
-      # Execute a block in a new context with key set to value. Restores the
-      # previous context after the block executes.
-      # @param [String] key The lookup key
-      def self.with(key, values)
+      # Sets *key* to *value* in a new context. Yields the new context and *value*,
+      # then restores the previous context when the block exits.
+      # Returns the block's result.
+      def self.with(key, value, &)
         raise NotImplementedError.new("self.with must be implemented in subclasses")
       end
 

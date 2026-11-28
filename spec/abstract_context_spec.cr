@@ -16,10 +16,12 @@ describe OpenTelemetry::API::AbstractContext do
     entries = {"tenant" => "blue"}
     expect_raises(NotImplementedError, /self\.attach /) { api.attach(context) }
     expect_raises(NotImplementedError, /self\.attach /) { api.attach(entries) }
+    expect_raises(NotImplementedError, /self\.attach /) { api.attach(context) { :attached } }
+    expect_raises(NotImplementedError, /self\.attach /) { api.attach(entries) { :attached } }
     expect_raises(NotImplementedError, /self\.detach /) { api.detach(context.object_id) }
-    expect_raises(NotImplementedError, /self\.with /) { api.with(context) }
-    expect_raises(NotImplementedError, /self\.with /) { api.with(entries) }
-    expect_raises(NotImplementedError, /self\.with /) { api.with("tenant", "blue") }
+    expect_raises(NotImplementedError, /self\.with /) { api.with(context) { :scoped } }
+    expect_raises(NotImplementedError, /self\.with /) { api.with(entries) { :scoped } }
+    expect_raises(NotImplementedError, /self\.with /) { api.with("tenant", "blue") { :scoped } }
   end
 
   it "requires implementations for each class reader and writer" do

@@ -19,31 +19,37 @@ module OpenTelemetry
       def self.create_key(name)
       end
 
-      # Restores the previous Context associated with the current Fiber.
-      # The supplied token is used to check if the call to detach is balanced
-      # with a corresponding attach call. A warning is logged if the
-      # calls are unbalanced.
+      # Ignores *token* and returns `nil`.
       def self.detach(token)
       end
 
       def self.attach(entries)
       end
 
-      # Execute a block in a new context where its values are merged with the
-      # incoming values. Restores the previous context after the block executes.
-
-      # @param [Hash] values Will be merged with values of the current context
-      #  and returned in a new context
-      # @param [Callable] Block to execute in a new context
-      # @yield [context, values] Yields the newly created context and values
-      #   to the block
-      def self.with(values)
+      # Yields *context* and returns the block's result.
+      def self.attach(context : Context, &)
+        yield context
       end
 
-      # Execute a block in a new context with key set to value. Restores the
-      # previous context after the block executes.
-      # @param [String] key The lookup key
-      def self.with(key, values)
+      # Yields a new no-op context and returns the block's result.
+      def self.attach(entries, &)
+        yield new(entries)
+      end
+
+      # Yields *context* and returns the block's result.
+      def self.with(context : Context, &)
+        yield context
+      end
+
+      # Yields a new no-op context and *values*, and returns the block's result.
+      def self.with(values, &)
+        yield new, values
+      end
+
+      # Ignores *key*, yields a new no-op context and *value*, and returns the
+      # block's result.
+      def self.with(key, value, &)
+        yield new, value
       end
 
       def self.[](key)
