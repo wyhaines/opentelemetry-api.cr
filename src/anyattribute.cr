@@ -20,7 +20,6 @@ module OpenTelemetry
       @raw = raw
     end
 
-    # ameba:disable Metrics/CyclomaticComplexity
     def initialize(key : String, value : ValueTypes | UInt64)
       case value
       when String

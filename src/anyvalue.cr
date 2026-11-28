@@ -55,7 +55,6 @@ module OpenTelemetry
       @raw.value
     end
 
-    # ameba:disable Metrics/CyclomaticComplexity
     def value=(val)
       case val
       when String

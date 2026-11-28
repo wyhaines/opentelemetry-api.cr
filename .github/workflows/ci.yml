@@ -12,11 +12,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        crystal: ["1.19.0", latest]
+
     container:
-      image: crystallang/crystal
+      image: crystallang/crystal:${{ matrix.crystal }}
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Install dependencies
       run: shards install
     - name: Run tests
@@ -24,6 +28,8 @@ jobs:
     - name: Linting
       run: crystal tool format --check
     - name: Run Ameba
-      run: #bin/ameba
+      run: |
+        mkdir -p bin
+        crystal build -o bin/ameba lib/ameba/bin/ameba.cr && bin/ameba
     - name: Build docs
       run: crystal docs

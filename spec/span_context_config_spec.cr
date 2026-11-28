@@ -97,7 +97,7 @@ describe OpenTelemetry::API::SpanContext::Config do
     config = OpenTelemetry::API::SpanContext::Config.new(
       Slice(UInt8).new(16),
       Slice(UInt8).new(8))
-    config.trace_state.empty?.should eq true
+    config.trace_state.empty?.should be_true
     config.trace_state["key"] = "value"
     config.trace_state["key2"] = "value2"
     config.trace_state["key"].should eq "value"

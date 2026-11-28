@@ -4,23 +4,19 @@ version: 0.5.2
 authors:
   - Kirk Haines <wyhaines@gmail.com>
 
-crystal: ">1.1.0"
+crystal: "~> 1.19"
 
 license: "Apache 2.0"
 
 dependencies:
   splay_tree_map:
     github: wyhaines/splay_tree_map.cr
-  nbchannel:
-    github: wyhaines/nbchannel.cr
+    version: ">= 0.4.0"
   csuuid:
     github: wyhaines/csuuid.cr
-  time-ext:
-    github: wyhaines/time-ext.cr
-  debug:
-    github: Sija/debug.cr
+    version: ">= 1.0.2"
 
 development_dependencies:
   ameba:
     github: crystal-ameba/ameba
-    version: ~> 1.6.4
+    version: "~> 1.7"
