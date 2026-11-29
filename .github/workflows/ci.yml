@@ -13,18 +13,33 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        crystal: ["1.19.0", latest]
+        include:
+          - crystal: "1.19.0"
+            runtime: default
+            flags: ""
+          - crystal: "1.19.0"
+            runtime: execution contexts
+            flags: "-Dpreview_mt -Dexecution_context"
+          - crystal: "1.22.3"
+            runtime: default
+            flags: ""
 
     container:
       image: crystallang/crystal:${{ matrix.crystal }}
 
+    name: Crystal ${{ matrix.crystal }} (${{ matrix.runtime }})
     steps:
     - uses: actions/checkout@v7
     - name: Install dependencies
       run: shards install
     - name: Run tests
-      run: crystal spec -t -s
+      run: crystal spec -t -s ${{ matrix.flags }}
+    - name: Check documentation examples
+      env:
+        CRYSTAL_FLAGS: ${{ matrix.flags }}
+      run: bash scripts/check-readme.sh
     - name: Linting
       run: crystal tool format --check
     - name: Run Ameba
@@ -33,16 +48,3 @@ jobs:
         crystal build -o bin/ameba lib/ameba/bin/ameba.cr && bin/ameba
     - name: Build docs
       run: crystal docs
-
-  floor-execution-context:
-    runs-on: ubuntu-latest
-
-    container:
-      image: crystallang/crystal:1.19.0
-
-    steps:
-    - uses: actions/checkout@v7
-    - name: Install dependencies
-      run: shards install
-    - name: Run tests
-      run: crystal spec -Dpreview_mt -Dexecution_context

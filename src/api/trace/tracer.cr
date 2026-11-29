@@ -4,6 +4,7 @@ module OpenTelemetry::Trace
   abstract class Tracer
     # Starts a span. Prefer passing attributes known at creation in `attributes:`
     # because samplers can only consider attributes supplied at span creation.
+    # Pass links available at creation as `links:` to make them visible to head samplers.
     def start_span(name : String, *, context : Context? = nil, kind : SpanKind = SpanKind::Internal,
                    attributes = nil, links : Enumerable(Link)? = nil, start_time : Time? = nil) : Span
       parent = context || Context.current
@@ -21,7 +22,8 @@ module OpenTelemetry::Trace
 
     # Starts a span, activates it for the block, and ends it when the block exits.
     # Prefer passing attributes known at creation in `attributes:` because samplers
-    # can only consider attributes supplied at span creation.
+    # can only consider attributes supplied at span creation. Pass links available
+    # at creation as `links:` to make them visible to head samplers.
     # Exceptions from the block propagate to the caller.
     def in_span(name : String, *, context : Context? = nil, kind : SpanKind = SpanKind::Internal,
                 attributes = nil, links : Enumerable(Link)? = nil, start_time : Time? = nil,

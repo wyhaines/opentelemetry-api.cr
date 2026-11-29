@@ -60,7 +60,8 @@ module OpenTelemetry::Trace
       self
     end
 
-    # Adds a link. Pass links available at creation as `links:` so head samplers can see them.
+    # Adds a link. Head samplers only see links passed at creation as `links:`.
+    # A link with an invalid span context is retained if it has attributes or tracestate.
     def add_link(span_context : SpanContext, attributes = nil) : self
       if recording?
         link = Link.new(span_context, attributes)

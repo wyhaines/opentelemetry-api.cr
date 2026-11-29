@@ -1,3 +1,6 @@
+# :nodoc:
+# Internal storage for OpenTelemetry context and diagnostic state.
+# Concurrency: each fiber owns its OpenTelemetry state.
 class Fiber
   # :nodoc:
   @otel_context : ::OpenTelemetry::Context? = Fiber.otel_inherited_context

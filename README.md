@@ -4,55 +4,61 @@
 
 # OpenTelemetry-API
 
-This is an implementation of the OpenTelemetry API. The API layer provides a set of interface definitions, and NO-OP implementations of those interfaces. It is not useful on its own to instrument your code with OpenTelemetry, but rather is intended to be used by the [SDK], which provides the functionality behind the API interfaces defined in this repo.
+The OpenTelemetry API for Crystal provides tracing interfaces, context, and propagation. Libraries can use it on its own to create spans and forward incoming trace context. An application installs the SDK to record and export spans.
 
-## Full Generated Documentation
+The API implements the stable Trace API, Context, Baggage, and propagation from OpenTelemetry Specification v1.63.0. The API and SDK are versioned independently. SDK 1.0.0 pairs with API `~> 1.0`. The SDK implements OTLP/HTTP using OTLP proto v1.11.1, and the instrumentation shard uses Semantic Conventions v1.45.0.
 
-[https://wyhaines.github.io/opentelemetry-api.cr/](https://wyhaines.github.io/opentelemetry-api.cr/)
-
-## Discord
-
-A Discord community for help and discussion with Crystal OpenTelemetry can be found at:
-
-https://discord.gg/WKe9WWJ3HE
+Traces are stable. Logs and metrics are unimplemented in 1.0. See [Upgrading from 0.x](UPGRADING.md).
 
 ## Installation
 
-You will not normally directly use this shard. If you want to instrument your code with OpenTelemetry, see the [Instrumentation shard](https://github.com/wyhaines/opentelemetry-instrumentation.cr/) or the [SDK].
+Add the API to your `shard.yml` and run `shards install`.
 
-If you do have reason to use this shard directly, however:
-
-1. Add the dependency to your `shard.yml`:
-
-   ```yaml
-   dependencies:
-     opentelemetry-api:
-       github: wyhaines/opentelemetry-api.cr
-   ```
-
-2. Run `shards install`
+```yaml
+dependencies:
+  opentelemetry-api:
+    github: wyhaines/opentelemetry-api.cr
+    version: ~> 1.0
+```
 
 ## Usage
 
-To gain access to all of the API (i.e. NO-OP) implementations of the OTel API interfaces:
+Give each library or instrument a tracer named for its instrumentation scope. A tracer obtained before SDK configuration follows subsequent provider registrations.
 
 ```crystal
 require "opentelemetry-api"
+
+module Inventory
+  TRACER = OpenTelemetry.tracer("example.inventory")
+
+  def self.count : Int32
+    TRACER.in_span("inventory.count", attributes: {"warehouse" => "west"}) do |span|
+      span.add_event("inventory checked")
+      12
+    end
+  end
+end
+
+puts Inventory.count
 ```
 
-This will define a set of classes and structs which implement the OpenTelemetry API interfaces with methods that do nothing.
-
-If you only want access to the API interfaces (which is what the [SDK] uses):
+Until the application installs a provider, starting a span creates a non-recording span. A valid parent `SpanContext` can still be carried through the no-op tracer. To send and receive context without the SDK, install a global propagator or use a TextMap propagator directly.
 
 ```crystal
-require "opentelemetry-api/src/interfaces"
+require "opentelemetry-api"
+
+propagator = OpenTelemetry::Propagation::TraceContext.new
+incoming = {"traceparent" => "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"}
+parent = propagator.extract(incoming, OpenTelemetry::Context.root)
+
+outgoing = {} of String => String
+tracer = OpenTelemetry.tracer("example.gateway")
+tracer.in_span("forward", context: parent, kind: :client) do
+  propagator.inject(outgoing)
+end
 ```
 
-## Development
-
-If you want to help with development, [fork](https://github.com/wyhaines/opentelemetry-api.cr/fork) this repo. Do your work in a branch inside your fork, and when it is ready (and has specs), submit a PR. See [Contributing] below.
-
-If you have a question or find an issue, you can [start a discussion](https://github.com/wyhaines/opentelemetry-api.cr/discussions/new) or [create an issue](https://github.com/wyhaines/opentelemetry-api.cr/issues/new/choose).
+See the [generated API reference](https://wyhaines.github.io/opentelemetry-api.cr/) and the [SDK setup guide](https://github.com/wyhaines/opentelemetry-sdk.cr#usage). The Crystal OpenTelemetry community is on [Discord](https://discord.gg/WKe9WWJ3HE).
 
 ## Contributing
 
@@ -70,4 +76,3 @@ If you have a question or find an issue, you can [start a discussion](https://gi
 ![GitHub issues](https://img.shields.io/github/issues/wyhaines/opentelemetry-api.cr?style=for-the-badge)
 
 [Contributing]: #contributing
-[SDK]: https://github.com/wyhaines/opentelemetry-sdk.cr

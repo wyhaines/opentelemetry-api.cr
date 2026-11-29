@@ -50,6 +50,23 @@ describe OpenTelemetry::Trace::Tracer do
     span.status.should eq(OpenTelemetry::Trace::Status::UNSET)
   end
 
+  it "leaves the active parent untouched when a child block raises" do
+    tracer = APISpec::RecordingTracer.new
+    parent = APISpec::RecordingSpan.new("parent", APISpec.span_context(2_u64))
+
+    OpenTelemetry::Trace.with_span(parent) do
+      expect_raises(Exception, "child failure") do
+        tracer.in_span("child") { raise "child failure" }
+      end
+      OpenTelemetry.current_span.should be(parent)
+      parent.recording?.should be_true
+      parent.events.should be_empty
+      parent.status.should eq(OpenTelemetry::Trace::Status::UNSET)
+      child = tracer.started || fail("expected a child span")
+      child.events.map(&.[0]).should eq(["exception"])
+    end
+  end
+
   it "activates an existing span through the Trace.with_span block helper without ending it" do
     previous = OpenTelemetry.current_span
     existing = APISpec::RecordingSpan.new("existing", APISpec.span_context)

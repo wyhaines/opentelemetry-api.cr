@@ -5,7 +5,8 @@ module OpenTelemetry
   # an Isolated execution context starts at root. Use `#wrap` to pass a
   # captured context to an isolated or already-running fiber.
   #
-  # Concurrency: contexts are safe to share. Attachment and activation are fiber-local.
+  # Concurrency: context bindings are immutable. Stored values must support the caller's
+  # sharing pattern. Attachment and activation are fiber-local.
   struct Context
     # An identity key for a value of type *T*. The name is for diagnostics.
     # Concurrency: immutable and safe to share.
