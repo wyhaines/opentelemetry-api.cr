@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.0.0">
+<meta name="crystal_docs.project_name" content="opentelemetry-api">
+
+
+
+<link href="../../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../../js/doc.js"></script>
+
+  <meta name="repository-name" content="opentelemetry-api">
+  <title>OpenTelemetry::Propagation::Noop - opentelemetry-api 1.0.0</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../../index.html">
+          opentelemetry-api
+        </a>
+      </h1>
+
+      <span class="project-version">
+        1.0.0
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent open current" data-id="opentelemetry-api/OpenTelemetry" data-name="opentelemetry">
+      <a href="../../OpenTelemetry.html">OpenTelemetry</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="opentelemetry-api/OpenTelemetry/AnyValue" data-name="opentelemetry::anyvalue">
+      <a href="../../OpenTelemetry/AnyValue.html">AnyValue</a>
+      
+        <ul>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/AnyValue/Kind" data-name="opentelemetry::anyvalue::kind">
+      <a href="../../OpenTelemetry/AnyValue/Kind.html">Kind</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/API" data-name="opentelemetry::api">
+      <a href="../../OpenTelemetry/API.html">API</a>
+      
+    </li>
+  
+  <li class="parent " data-id="opentelemetry-api/OpenTelemetry/Attributes" data-name="opentelemetry::attributes">
+      <a href="../../OpenTelemetry/Attributes.html">Attributes</a>
+      
+        <ul>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Attributes/Builder" data-name="opentelemetry::attributes::builder">
+      <a href="../../OpenTelemetry/Attributes/Builder.html">Builder</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="opentelemetry-api/OpenTelemetry/Baggage" data-name="opentelemetry::baggage">
+      <a href="../../OpenTelemetry/Baggage.html">Baggage</a>
+      
+        <ul>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Baggage/Entry" data-name="opentelemetry::baggage::entry">
+      <a href="../../OpenTelemetry/Baggage/Entry.html">Entry</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="opentelemetry-api/OpenTelemetry/Context" data-name="opentelemetry::context">
+      <a href="../../OpenTelemetry/Context.html">Context</a>
+      
+        <ul>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Context/Key" data-name="opentelemetry::context::key(t)">
+      <a href="../../OpenTelemetry/Context/Key.html">Key</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Context/Token" data-name="opentelemetry::context::token">
+      <a href="../../OpenTelemetry/Context/Token.html">Token</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/ErrorHandler" data-name="opentelemetry::errorhandler">
+      <a href="../../OpenTelemetry/ErrorHandler.html">ErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/InstrumentationScope" data-name="opentelemetry::instrumentationscope">
+      <a href="../../OpenTelemetry/InstrumentationScope.html">InstrumentationScope</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/LogErrorHandler" data-name="opentelemetry::logerrorhandler">
+      <a href="../../OpenTelemetry/LogErrorHandler.html">LogErrorHandler</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/ProcErrorHandler" data-name="opentelemetry::procerrorhandler">
+      <a href="../../OpenTelemetry/ProcErrorHandler.html">ProcErrorHandler</a>
+      
+    </li>
+  
+  <li class="parent open current" data-id="opentelemetry-api/OpenTelemetry/Propagation" data-name="opentelemetry::propagation">
+      <a href="../../OpenTelemetry/Propagation.html">Propagation</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="opentelemetry-api/OpenTelemetry/Propagation/B3" data-name="opentelemetry::propagation::b3">
+      <a href="../../OpenTelemetry/Propagation/B3.html">B3</a>
+      
+        <ul>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Propagation/B3/Format" data-name="opentelemetry::propagation::b3::format">
+      <a href="../../OpenTelemetry/Propagation/B3/Format.html">Format</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Propagation/Composite" data-name="opentelemetry::propagation::composite">
+      <a href="../../OpenTelemetry/Propagation/Composite.html">Composite</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Propagation/DefaultGetter" data-name="opentelemetry::propagation::defaultgetter">
+      <a href="../../OpenTelemetry/Propagation/DefaultGetter.html">DefaultGetter</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Propagation/DefaultSetter" data-name="opentelemetry::propagation::defaultsetter">
+      <a href="../../OpenTelemetry/Propagation/DefaultSetter.html">DefaultSetter</a>
+      
+    </li>
+  
+  <li class=" current" data-id="opentelemetry-api/OpenTelemetry/Propagation/Noop" data-name="opentelemetry::propagation::noop">
+      <a href="../../OpenTelemetry/Propagation/Noop.html">Noop</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Propagation/TextMapPropagator" data-name="opentelemetry::propagation::textmappropagator">
+      <a href="../../OpenTelemetry/Propagation/TextMapPropagator.html">TextMapPropagator</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Propagation/TraceContext" data-name="opentelemetry::propagation::tracecontext">
+      <a href="../../OpenTelemetry/Propagation/TraceContext.html">TraceContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Propagation/W3CBaggage" data-name="opentelemetry::propagation::w3cbaggage">
+      <a href="../../OpenTelemetry/Propagation/W3CBaggage.html">W3CBaggage</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="opentelemetry-api/OpenTelemetry/Trace" data-name="opentelemetry::trace">
+      <a href="../../OpenTelemetry/Trace.html">Trace</a>
+      
+        <ul>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/Link" data-name="opentelemetry::trace::link">
+      <a href="../../OpenTelemetry/Trace/Link.html">Link</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/NonRecordingSpan" data-name="opentelemetry::trace::nonrecordingspan">
+      <a href="../../OpenTelemetry/Trace/NonRecordingSpan.html">NonRecordingSpan</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/NoopTracer" data-name="opentelemetry::trace::nooptracer">
+      <a href="../../OpenTelemetry/Trace/NoopTracer.html">NoopTracer</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/NoopTracerProvider" data-name="opentelemetry::trace::nooptracerprovider">
+      <a href="../../OpenTelemetry/Trace/NoopTracerProvider.html">NoopTracerProvider</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/ProxyTracer" data-name="opentelemetry::trace::proxytracer">
+      <a href="../../OpenTelemetry/Trace/ProxyTracer.html">ProxyTracer</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/ProxyTracerProvider" data-name="opentelemetry::trace::proxytracerprovider">
+      <a href="../../OpenTelemetry/Trace/ProxyTracerProvider.html">ProxyTracerProvider</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/Span" data-name="opentelemetry::trace::span">
+      <a href="../../OpenTelemetry/Trace/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/SpanContext" data-name="opentelemetry::trace::spancontext">
+      <a href="../../OpenTelemetry/Trace/SpanContext.html">SpanContext</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/SpanId" data-name="opentelemetry::trace::spanid">
+      <a href="../../OpenTelemetry/Trace/SpanId.html">SpanId</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/SpanKind" data-name="opentelemetry::trace::spankind">
+      <a href="../../OpenTelemetry/Trace/SpanKind.html">SpanKind</a>
+      
+    </li>
+  
+  <li class="parent " data-id="opentelemetry-api/OpenTelemetry/Trace/Status" data-name="opentelemetry::trace::status">
+      <a href="../../OpenTelemetry/Trace/Status.html">Status</a>
+      
+        <ul>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/Status/Code" data-name="opentelemetry::trace::status::code">
+      <a href="../../OpenTelemetry/Trace/Status/Code.html">Code</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/TraceFlags" data-name="opentelemetry::trace::traceflags">
+      <a href="../../OpenTelemetry/Trace/TraceFlags.html">TraceFlags</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/TraceId" data-name="opentelemetry::trace::traceid">
+      <a href="../../OpenTelemetry/Trace/TraceId.html">TraceId</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/Tracer" data-name="opentelemetry::trace::tracer">
+      <a href="../../OpenTelemetry/Trace/Tracer.html">Tracer</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/TracerProvider" data-name="opentelemetry::trace::tracerprovider">
+      <a href="../../OpenTelemetry/Trace/TracerProvider.html">TracerProvider</a>
+      
+    </li>
+  
+  <li class=" " data-id="opentelemetry-api/OpenTelemetry/Trace/TraceState" data-name="opentelemetry::trace::tracestate">
+      <a href="../../OpenTelemetry/Trace/TraceState.html">TraceState</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> OpenTelemetry::<wbr>Propagation::<wbr>Noop
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../../OpenTelemetry/Propagation/Noop.html">OpenTelemetry::Propagation::Noop</a></li><li class="superclass"><a href="../../OpenTelemetry/Propagation/TextMapPropagator.html">OpenTelemetry::Propagation::TextMapPropagator</a></li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>A propagator that leaves carriers and contexts unchanged.
+Concurrency: immutable and safe for concurrent use.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      api/propagation/noop.cr
+    
+    <br/>
+  
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#extract%28carrier%2Ccontext%3AContext%3DContext.current%2Cgetter%3DDEFAULT_GETTER%29%3AContext-instance-method" class="signature"><strong>#extract</strong>(carrier, context : Context = <span class="t">Context</span>.current, getter = <span class="t">DEFAULT_GETTER</span>) : Context</a>
+        
+          <div class="summary"><p>Implementations report errors and return <em>context</em> on invalid input.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fields%3AArray%28String%29-instance-method" class="signature"><strong>#fields</strong> : Array(String)</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#inject%28carrier%2Ccontext%3AContext%3DContext.current%2Csetter%3DDEFAULT_SETTER%29%3ANil-instance-method" class="signature"><strong>#inject</strong>(carrier, context : Context = <span class="t">Context</span>.current, setter = <span class="t">DEFAULT_SETTER</span>) : Nil</a>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+  <h3>Instance methods inherited from class <code><a href="../../OpenTelemetry/Propagation/TextMapPropagator.html">OpenTelemetry::Propagation::TextMapPropagator</a></code></h3>
+  
+  
+    <a href="../../OpenTelemetry/Propagation/TextMapPropagator.html#extract%28carrier%2Ccontext%3AContext%3DContext.current%2Cgetter%3DDEFAULT_GETTER%29%3AContext-instance-method" class="tooltip">
+      <span>extract(carrier, context : Context = <span class="t">Context</span>.current, getter = <span class="t">DEFAULT_GETTER</span>) : Context</span>
+    extract</a>, 
+    
+  
+    <a href="../../OpenTelemetry/Propagation/TextMapPropagator.html#fields%3AArray%28String%29-instance-method" class="tooltip">
+      <span>fields : Array(String)</span>
+    fields</a>, 
+    
+  
+    <a href="../../OpenTelemetry/Propagation/TextMapPropagator.html#inject%28carrier%2Ccontext%3AContext%3DContext.current%2Csetter%3DDEFAULT_SETTER%29%3ANil-instance-method" class="tooltip">
+      <span>inject(carrier, context : Context = <span class="t">Context</span>.current, setter = <span class="t">DEFAULT_SETTER</span>) : Nil</span>
+    inject</a>
+    
+  
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="extract(carrier,context:Context=Context.current,getter=DEFAULT_GETTER):Context-instance-method">
+      <div class="signature">
+        
+        def <strong>extract</strong>(carrier, context : <a href="../../OpenTelemetry/Context.html">Context</a> = <span class="t">Context</span>.current, getter = <span class="t">DEFAULT_GETTER</span>) : <a href="../../OpenTelemetry/Context.html">Context</a>
+
+        <a class="method-permalink" href="#extract%28carrier%2Ccontext%3AContext%3DContext.current%2Cgetter%3DDEFAULT_GETTER%29%3AContext-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from class <a href="../../OpenTelemetry/Propagation/TextMapPropagator.html">OpenTelemetry::Propagation::TextMapPropagator</a>
+            </div>
+          
+          <p>Implementations report errors and return <em>context</em> on invalid input.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fields:Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>fields</strong> : Array(String)
+
+        <a class="method-permalink" href="#fields%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="inject(carrier,context:Context=Context.current,setter=DEFAULT_SETTER):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>inject</strong>(carrier, context : <a href="../../OpenTelemetry/Context.html">Context</a> = <span class="t">Context</span>.current, setter = <span class="t">DEFAULT_SETTER</span>) : Nil
+
+        <a class="method-permalink" href="#inject%28carrier%2Ccontext%3AContext%3DContext.current%2Csetter%3DDEFAULT_SETTER%29%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>
