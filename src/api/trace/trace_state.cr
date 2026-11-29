@@ -14,7 +14,7 @@ module OpenTelemetry::Trace
     def self.parse(header : String) : TraceState
       members = header.split(',', MAX_MEMBERS + 1)
       if members.size > MAX_MEMBERS
-        OpenTelemetry.handle_error(message: "Tracestate exceeds #{MAX_MEMBERS} members", severity: :warn)
+        OpenTelemetry.handle_error(message: "Tracestate exceeds #{MAX_MEMBERS} members", severity: :debug)
         return EMPTY
       end
 
@@ -25,7 +25,7 @@ module OpenTelemetry::Trace
 
         key, _, value = member.partition('=')
         unless valid_key?(key) && valid_value?(value) && entries.none? { |entry| entry[0] == key }
-          OpenTelemetry.handle_error(message: "Invalid or duplicate tracestate member", severity: :warn)
+          OpenTelemetry.handle_error(message: "Invalid or duplicate tracestate member", severity: :debug)
           return EMPTY
         end
         entries << {key, value}

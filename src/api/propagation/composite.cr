@@ -1,5 +1,7 @@
 module OpenTelemetry::Propagation
   # Applies a list of propagators in order, continuing past member failures.
+  # When multiple members extract a value for the same concern, the last member
+  # that installs a value wins.
   # Concurrency: immutable list; member propagators must support concurrent use.
   class Composite < TextMapPropagator
     def initialize(propagators : Enumerable(TextMapPropagator) = [] of TextMapPropagator)

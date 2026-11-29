@@ -40,6 +40,19 @@ describe OpenTelemetry::Propagation::B3 do
     multi_parent.hex_span_id.should eq(B3_SPAN_ID)
   end
 
+  it "accepts legacy true and false sampling decisions in multi headers" do
+    b3 = OpenTelemetry::Propagation::B3.new
+    {"true" => true, "false" => false}.each do |sampled, expected|
+      headers = {"X-B3-TraceId" => B3_TRACE_ID, "X-B3-SpanId" => B3_SPAN_ID, "X-B3-Sampled" => sampled}
+      extracted = b3.extract(headers, APISpec::Context.root)
+      span = APISpec::Trace.span(extracted).span_context
+      span.remote?.should be_true
+      span.hex_trace_id.should eq(B3_TRACE_ID)
+      span.hex_span_id.should eq(B3_SPAN_ID)
+      span.sampled?.should eq(expected)
+    end
+  end
+
   it "retains debug from both formats, sets sampled, and forwards the child span ID" do
     single = OpenTelemetry::Propagation::B3.new
     multi = OpenTelemetry::Propagation::B3.new(OpenTelemetry::Propagation::B3::Format::Multi)
@@ -80,6 +93,51 @@ describe OpenTelemetry::Propagation::B3 do
       single.inject(target, from_multi)
       target.should eq({"b3" => state})
     end
+  end
+
+  it "keeps debug on its trace when a later composite member selects another trace" do
+    b3 = OpenTelemetry::Propagation::B3.new
+    trace_context = OpenTelemetry::Propagation::TraceContext.new
+    composite = OpenTelemetry::Propagation::Composite.new(b3, trace_context)
+    other = APISpec.span_context
+    source = {
+      "b3"          => "#{B3_TRACE_ID}-#{B3_SPAN_ID}-d",
+      "traceparent" => "00-#{other.hex_trace_id}-#{other.hex_span_id}-00",
+    }
+    target = {} of String => String
+    composite.inject(target, composite.extract(source, APISpec::Context.root))
+    target["b3"].should eq("#{other.hex_trace_id}-#{other.hex_span_id}-0")
+    target["traceparent"].should eq(source["traceparent"])
+
+    reverse = OpenTelemetry::Propagation::Composite.new(trace_context, b3)
+    reverse.inject(target, reverse.extract(source, APISpec::Context.root))
+    target["b3"].should eq(source["b3"])
+    target["traceparent"].should eq("00-#{B3_TRACE_ID}-#{B3_SPAN_ID}-01")
+  end
+
+  it "does not carry trace-bound debug into a new root" do
+    b3 = OpenTelemetry::Propagation::B3.new
+    debug = b3.extract({"b3" => "#{B3_TRACE_ID}-#{B3_SPAN_ID}-d"}, APISpec::Context.root)
+    root = APISpec::Trace.with_span(APISpec::Trace::NonRecordingSpan::INVALID, debug)
+    target = {} of String => String
+    b3.inject(target, root)
+    target.should be_empty
+
+    span = APISpec.span_context
+    b3.inject(target, APISpec::Trace.with_span(APISpec::Trace.non_recording_span(span), root))
+    target["b3"].should eq("#{span.hex_trace_id}-#{span.hex_span_id}-0")
+  end
+
+  it "forwards ID-less debug only while there is no valid span" do
+    b3 = OpenTelemetry::Propagation::B3.new
+    debug = b3.extract({"b3" => "d"}, APISpec::Context.root)
+    target = {} of String => String
+    b3.inject(target, debug)
+    target["b3"].should eq("d")
+
+    span = APISpec.span_context
+    b3.inject(target, APISpec::Trace.with_span(APISpec::Trace.non_recording_span(span), debug))
+    target["b3"].should eq("#{span.hex_trace_id}-#{span.hex_span_id}-0")
   end
 
   it "preserves context for malformed inputs and does not fall back from a present single header" do

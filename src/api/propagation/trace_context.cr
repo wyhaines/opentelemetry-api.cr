@@ -22,7 +22,7 @@ module OpenTelemetry::Propagation
 
       parent = parse_traceparent(header)
       unless parent
-        OpenTelemetry.handle_error(message: "Invalid traceparent header", severity: :warn)
+        OpenTelemetry.handle_error(message: "Invalid traceparent header", severity: :debug)
         return context
       end
 

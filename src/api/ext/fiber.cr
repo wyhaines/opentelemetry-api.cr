@@ -10,6 +10,9 @@ class Fiber
   property otel_frame : ::OpenTelemetry::Context::Token?
 
   # :nodoc:
+  property otel_handling_error : Bool = false
+
+  # :nodoc:
   def self.otel_inherited_context : ::OpenTelemetry::Context?
     Thread.current?.try(&.current_fiber?).try(&.otel_context)
   end

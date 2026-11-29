@@ -95,6 +95,38 @@ describe OpenTelemetry::AnyValue do
     first.should_not eq(OpenTelemetry::AnyValue.new({"a" => 1.0, "b" => [2, 3]}))
   end
 
+  it "uses equal, hash-consistent NaNs in scalar and nested scope keys" do
+    first_nan = Float64::NAN
+    other_nan = 0x7ff8000000000001_u64.unsafe_as(Float64)
+    first = APISpec::AnyValue.new(first_nan)
+    second = APISpec::AnyValue.new(other_nan)
+    first.should eq(first)
+    first.should eq(second)
+    first.hash.should eq(second.hash)
+    first.should_not eq(APISpec::AnyValue.new(1.0))
+
+    scope = OpenTelemetry::InstrumentationScope.new("library", attributes: {nested: [{number: first_nan}]})
+    equivalent = OpenTelemetry::InstrumentationScope.new("library", attributes: {nested: [{number: other_nan}]})
+    scopes = {scope => "cached"}
+    scopes[scope]?.should eq("cached")
+    scopes[equivalent]?.should eq("cached")
+
+    positive_zero = APISpec::AnyValue.new(0.0)
+    negative_zero = APISpec::AnyValue.new(-0.0)
+    positive_zero.should eq(negative_zero)
+    positive_zero.hash.should eq(negative_zero.hash)
+  end
+
+  it "scrubs malformed UTF-8 in nested JSON strings and keys without changing the input value" do
+    raw = "a\xFFb"
+    value = APISpec::AnyValue.new(raw)
+    payload = APISpec::AnyValue.new([{raw => value}]).to_s
+    payload.valid_encoding?.should be_true
+    JSON.parse(payload)[0]["a�b"].as_s.should eq("a�b")
+    value.as_s?.should eq(raw)
+    value.as_s?.try(&.valid_encoding?).should be_false
+  end
+
   it "stores only the copied values during traversal and renders for non-OTLP protocols" do
     value = OpenTelemetry::AnyValue.new([nil, Bytes[1, 2], Float64::INFINITY, {key: "x"}])
     elements = [] of OpenTelemetry::AnyValue

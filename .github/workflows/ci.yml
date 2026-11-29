@@ -33,3 +33,16 @@ jobs:
         crystal build -o bin/ameba lib/ameba/bin/ameba.cr && bin/ameba
     - name: Build docs
       run: crystal docs
+
+  floor-execution-context:
+    runs-on: ubuntu-latest
+
+    container:
+      image: crystallang/crystal:1.19.0
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Install dependencies
+      run: shards install
+    - name: Run tests
+      run: crystal spec -Dpreview_mt -Dexecution_context

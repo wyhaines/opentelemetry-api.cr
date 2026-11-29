@@ -53,11 +53,20 @@ module OpenTelemetry
     handler
   end
 
-  # Reports a diagnostic and swallows exceptions from the installed handler.
+  # Reports a diagnostic and swallows exceptions from the installed handler. Drops
+  # nested diagnostics on the same fiber while the handler runs.
   def self.handle_error(exception : Exception? = nil, message : String? = nil,
                         severity : ::Log::Severity = :error) : Nil
-    error_handler.handle(exception, message, severity)
-  rescue
-    nil
+    fiber = Fiber.current
+    return if fiber.otel_handling_error
+
+    fiber.otel_handling_error = true
+    begin
+      error_handler.handle(exception, message, severity)
+    rescue
+      nil
+    ensure
+      fiber.otel_handling_error = false
+    end
   end
 end

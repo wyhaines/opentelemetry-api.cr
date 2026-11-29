@@ -2,6 +2,7 @@ require "uri"
 
 module OpenTelemetry::Propagation
   # Propagates Baggage through the W3C baggage header.
+  # Extraction processes the first 64 list members and up to 8192 wire bytes.
   # Concurrency: stateless and safe for concurrent use.
   class W3CBaggage < TextMapPropagator
     BAGGAGE     = "baggage"
@@ -41,25 +42,28 @@ module OpenTelemetry::Propagation
     end
 
     def extract(carrier, context : Context = Context.current, getter = DEFAULT_GETTER) : Context
-      header = combined_header(carrier, BAGGAGE, getter)
-      return context unless header
-
-      baggage = Baggage.from(context)
-      found = false
+      headers = if getter.responds_to?(:get_all)
+                  getter.get_all(carrier, BAGGAGE)
+                elsif header = getter.get(carrier, BAGGAGE)
+                  {header}
+                else
+                  return context
+                end
+      entries = nil
       invalid_member = false
-      header.split(',') do |member|
+      truncated = each_member(headers) do |member|
         if parsed = parse_member(member)
           name, value, metadata = parsed
-          baggage = baggage.set(name, value, metadata)
-          found = true
+          entries ||= Baggage.from(context).to_h { |key, entry| {key, entry} }
+          entries[name] = Baggage::Entry.new(value, metadata)
         else
           invalid_member = true
         end
       end
-      if invalid_member
-        OpenTelemetry.handle_error(message: "Skipped invalid W3C baggage members", severity: :warn)
+      if invalid_member || truncated
+        OpenTelemetry.handle_error(message: "Skipped invalid or over-limit W3C baggage members", severity: :debug)
       end
-      found ? Baggage.with(baggage, context) : context
+      entries ? Baggage.with(Baggage.new(entries), context) : context
     rescue ex
       OpenTelemetry.handle_error(ex, "Could not extract W3C baggage")
       context
@@ -67,6 +71,31 @@ module OpenTelemetry::Propagation
 
     def fields : Array(String)
       [BAGGAGE]
+    end
+
+    # Yields whole members in wire order and returns whether the header was truncated.
+    private def each_member(headers, & : String ->) : Bool
+      remaining = MAX_BYTES
+      members = 0
+      headers.each do |header|
+        return true if remaining < 0
+
+        # Inspect the boundary byte to recognize a member that fits exactly.
+        bytes = header.to_slice[0, Math.min(header.bytesize, remaining + 1)]
+        offset = 0
+        loop do
+          return true if members == MAX_MEMBERS
+          delimiter = bytes.index(','.ord.to_u8, offset)
+          return true if !delimiter && header.bytesize > remaining
+
+          yield header.byte_slice(offset, (delimiter || header.bytesize) - offset)
+          members += 1
+          break unless delimiter
+          offset = delimiter + 1
+        end
+        remaining -= header.bytesize + 1 # Count the comma between field values.
+      end
+      false
     end
 
     private def parse_member(member : String) : {String, String, String?}?

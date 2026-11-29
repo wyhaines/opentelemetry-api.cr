@@ -1,5 +1,13 @@
 require "./spec_helper"
 
+private class CustomNonRecordingParent < OpenTelemetry::Trace::NonRecordingSpan
+  getter ended = false
+
+  def do_end(end_time : Time?) : Nil
+    @ended = true
+  end
+end
+
 describe OpenTelemetry::Trace::NoopTracer do
   it "returns an inert invalid span with no parent" do
     tracer = OpenTelemetry::Trace::NoopTracerProvider.new.tracer("test")
@@ -35,5 +43,16 @@ describe OpenTelemetry::Trace::NoopTracer do
     span.recording?.should be_false
     span.end
     parent.recording?.should be_true
+  end
+
+  it "keeps a custom non-recording parent's end hook separate from its child" do
+    tracer = OpenTelemetry::Trace::NoopTracer.new
+    parent = CustomNonRecordingParent.new(APISpec.span_context)
+    base = OpenTelemetry::Trace.with_span(parent, APISpec::Context.root)
+    child = tracer.in_span("child", context: base) { |span| span }
+
+    parent.ended.should be_false
+    child.should_not be(parent)
+    child.span_context.should eq(parent.span_context)
   end
 end

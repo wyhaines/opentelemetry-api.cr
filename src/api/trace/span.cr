@@ -7,6 +7,7 @@ module OpenTelemetry::Trace
 
     abstract def recording? : Bool
 
+    # Sets one attribute. See `Tracer#start_span` for passing known attributes to samplers.
     def set_attribute(key : String, value) : self
       if recording?
         if key.empty?
@@ -25,6 +26,7 @@ module OpenTelemetry::Trace
       set_attribute(key, value)
     end
 
+    # Sets multiple attributes. See `Tracer#start_span` for passing known attributes to samplers.
     def set_attributes(attributes) : self # ameba:disable Naming/AccessorMethodName
       if recording?
         Attributes.from(attributes).each do |key, value|
@@ -45,19 +47,17 @@ module OpenTelemetry::Trace
       self
     end
 
-    # Builds event attributes while the span is recording.
+    # Runs the attribute builder block while the span is recording. Block failures
+    # are reported through the error handler and the event is skipped.
     def add_event(name : String, *, timestamp : Time? = nil, & : Attributes::Builder ->) : self
-      recording = begin
-        recording?
-      rescue ex
-        OpenTelemetry.handle_error(ex, "Could not check whether span is recording")
-        false
-      end
-      return self unless recording
+      return self unless recording?
 
       builder = Attributes::Builder.new
       yield builder
       add_event(name, builder.build, timestamp: timestamp)
+    rescue ex
+      OpenTelemetry.handle_error(ex, "Could not add span event with an attribute builder")
+      self
     end
 
     # Adds a link. Pass links available at creation as `links:` so head samplers can see them.
@@ -109,13 +109,22 @@ module OpenTelemetry::Trace
     end
 
     # Records an exception event. Supplied attributes take precedence over the generated fields.
+    # Empty messages and missing backtraces are omitted. A stacktrace starts with
+    # `ClassName: message` and continues with one backtrace frame per line.
     def record_exception(exception : Exception, attributes = nil, *, timestamp : Time? = nil) : self
       if recording?
-        generated = Attributes.from({
-          "exception.type":       exception.class.name,
-          "exception.message":    exception.message,
-          "exception.stacktrace": exception.backtrace?.try(&.join('\n')),
-        })
+        type = exception.class.name
+        message = exception.message
+        generated = Attributes.build do |builder|
+          builder["exception.type"] = type
+          builder["exception.message"] = message if message && !message.empty?
+          if (backtrace = exception.backtrace?) && !backtrace.empty?
+            builder["exception.stacktrace"] = String.build do |io|
+              io << type << ": " << message
+              backtrace.each { |frame| io << '\n' << frame }
+            end
+          end
+        end
         do_add_event("exception", generated.merge(Attributes.from(attributes)), timestamp)
       end
       self

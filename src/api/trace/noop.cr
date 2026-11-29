@@ -22,7 +22,7 @@ module OpenTelemetry::Trace
     # :nodoc:
     def self.parent_span(parent : Context) : Span
       span = Trace.span(parent)
-      span.recording? ? NonRecordingSpan.new(span.span_context) : span
+      span.class == NonRecordingSpan ? span : NonRecordingSpan.new(span.span_context)
     rescue ex
       OpenTelemetry.handle_error(ex, "Could not preserve parent span context")
       NonRecordingSpan::INVALID

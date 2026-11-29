@@ -45,6 +45,49 @@ describe OpenTelemetry::Propagation::W3CBaggage do
     end
   end
 
+  it "keeps the first 64 list members of a 2,048-member header and reports once" do
+    propagator = OpenTelemetry::Propagation::W3CBaggage.new
+    members = Array.new(2048) { |i| "k#{i}=v" }
+    members[0] = "malformed"
+    carrier = {"baggage" => members.join(',')}
+
+    APISpec.diagnostics do |reports|
+      result = propagator.extract(carrier, APISpec::Context.root)
+      OpenTelemetry::Baggage.from(result).map(&.[0]).should eq((1...64).map { |i| "k#{i}" })
+      reports.size.should eq(1)
+    end
+  end
+
+  it "allocates a bounded amount when extracting 64 distinct members" do
+    propagator = OpenTelemetry::Propagation::W3CBaggage.new
+    carrier = {"baggage" => (0...64).join(',') { |i| "k#{i}=v" }}
+    root = APISpec::Context.root
+    before = GC.stats.total_bytes
+    result = propagator.extract(carrier, root)
+    allocated = GC.stats.total_bytes - before
+
+    allocated.should be < 64 * 1024
+    OpenTelemetry::Baggage.from(result).size.should eq(64)
+  end
+
+  it "counts the wire bytes and the delimiter between fields and keeps only complete members" do
+    propagator = OpenTelemetry::Propagation::W3CBaggage.new
+    root = APISpec::Context.root
+    fits = "b=#{"x" * 8184};p"
+    APISpec.diagnostics do |reports|
+      exact = propagator.extract({"baggage" => ["a=x", fits]}, root)
+      OpenTelemetry::Baggage.from(exact).entry?("b").try(&.metadata).should eq("p")
+      reports.should be_empty
+
+      extra_field = propagator.extract({"baggage" => ["a=x", fits, "c=x"]}, root)
+      OpenTelemetry::Baggage.from(extra_field).map(&.[0]).should eq(["a", "b"])
+
+      split_member = propagator.extract({"baggage" => ["a=x", "#{fits}q,c=x"]}, root)
+      OpenTelemetry::Baggage.from(split_member).to_h.should eq({"a" => "x"})
+      reports.size.should eq(2)
+    end
+  end
+
   it "reports unrepresentable names once, keeps legal metadata, and omits invalid metadata" do
     propagator = OpenTelemetry::Propagation::W3CBaggage.new
     root = OpenTelemetry::Context.root

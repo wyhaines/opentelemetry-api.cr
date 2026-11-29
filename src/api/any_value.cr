@@ -164,6 +164,10 @@ module OpenTelemetry
     end
 
     def ==(other : AnyValue) : Bool
+      if (float = as_f64?) && float.nan?
+        return other.as_f64?.try(&.nan?) || false
+      end
+
       kind == other.kind && @value == other.@value
     end
 
@@ -195,12 +199,14 @@ module OpenTelemetry
         json.null
       when Bytes
         json.string(Base64.strict_encode(value))
+      when String
+        json.string(value.scrub)
       when Float64
         value.finite? ? json.number(value) : json.string(float_text(value))
       when Array(AnyValue)
         json.array { value.each(&.write_json(json)) }
       when Hash(String, AnyValue)
-        json.object { value.each { |key, element| json.field(key) { element.write_json(json) } } }
+        json.object { value.each { |key, element| json.field(key.scrub) { element.write_json(json) } } }
       else
         value.to_json(json)
       end

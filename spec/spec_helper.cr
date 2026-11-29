@@ -40,6 +40,7 @@ module APISpec
     getter status : Trace::Status = Trace::Status::UNSET
     getter name : String
     getter ended = false
+    getter end_time : Time?
 
     def initialize(@name : String, @span_context : Trace::SpanContext)
     end
@@ -69,6 +70,7 @@ module APISpec
     end
 
     def do_end(end_time : Time?) : Nil
+      @end_time = end_time
       @ended = true
     end
   end
@@ -76,6 +78,7 @@ module APISpec
   class RecordingTracer < Trace::Tracer
     getter parent : Context?
     getter started : RecordingSpan?
+    getter start_time : Time?
 
     def initialize(@id = 1_u64)
     end
@@ -87,9 +90,10 @@ module APISpec
     def do_start_span(name : String, parent : Context, kind : Trace::SpanKind, attributes : Attributes,
                       links : Array(Trace::Link), start_time : Time?) : Trace::Span
       @parent = parent
+      @start_time = start_time
       span = RecordingSpan.new(name, APISpec.span_context(@id))
       span.set_attributes(attributes)
-      links.each { |link| span.add_link(link.span_context, link.attributes) }
+      span.links.concat(links)
       @started = span
     end
   end
